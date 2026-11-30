@@ -12,16 +12,33 @@ import 'package:FishMark/widgets/ui_kit.dart';
 
 /// @desc 4.4.1 添加装备组合
 class GearComboAddPage extends StatefulWidget {
-  const GearComboAddPage({super.key});
+  /// 从装备详情「加入组合」进入时预填的装备（自动勾选并排在最前）
+  final List<MockGear>? initialGears;
+
+  const GearComboAddPage({super.key, this.initialGears});
 
   @override
   State<GearComboAddPage> createState() => _GearComboAddPageState();
 }
 
 class _GearComboAddPageState extends State<GearComboAddPage> {
-  final Set<int> _selected = {0};
+  late final List<int> _selected;
+  bool _isPublic = false;
   // 可选装备（编辑详情返回后可更新）
-  final List<MockGear> _candidates = List.of(GearData.comboCandidates);
+  late final List<MockGear> _candidates;
+
+  @override
+  void initState() {
+    super.initState();
+    final prefill = widget.initialGears ?? const <MockGear>[];
+    _candidates = [
+      ...prefill,
+      ...GearData.comboCandidates.where(
+        (g) => !prefill.any((p) => p.name == g.name),
+      ),
+    ];
+    _selected = [for (var i = 0; i < prefill.length; i++) i];
+  }
 
   /// 点击装备列表项 → 进入该装备详情页；详情内编辑保存后回填更新
   Future<void> _openDetail(int index) async {
@@ -75,6 +92,12 @@ class _GearComboAddPageState extends State<GearComboAddPage> {
                       color: Constants.BORDER),
                   // 组合描述
                   _descBlock(),
+                  Divider(
+                      height: 0.5,
+                      thickness: 0.5,
+                      color: Constants.BORDER),
+                  // 是否公开
+                  _publicRow(),
                   Divider(
                       height: 0.5,
                       thickness: 0.5,
@@ -207,6 +230,53 @@ class _GearComboAddPageState extends State<GearComboAddPage> {
     );
   }
 
+  /// 是否公开行：右侧开关（关闭态浅灰紫轨道 + 白色圆钮，对照设计稿）
+  Widget _publicRow() {
+    return Container(
+      padding: EdgeInsets.symmetric(vertical: 8.w),
+      child: Row(
+        children: [
+          Text('是否公开',
+              style: TextStyle(fontSize: 14.sp, color: Constants.INK)),
+          const Spacer(),
+          GestureDetector(
+            onTap: () => setState(() => _isPublic = !_isPublic),
+            child: Container(
+              width: 46.w,
+              height: 26.w,
+              padding: EdgeInsets.all(2.w),
+              decoration: BoxDecoration(
+                color: _isPublic
+                    ? Constants.LIME
+                    : const Color(0xFFE1E1EE),
+                borderRadius: BorderRadius.circular(13.r),
+              ),
+              child: AnimatedAlign(
+                duration: const Duration(milliseconds: 180),
+                alignment:
+                    _isPublic ? Alignment.centerRight : Alignment.centerLeft,
+                child: Container(
+                  width: 22.w,
+                  height: 22.w,
+                  decoration: const BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: Colors.white,
+                    boxShadow: [
+                      BoxShadow(
+                        color: Color(0x22000000),
+                        blurRadius: 4,
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
   /// 可勾选装备行：点击列表项进详情，勾选框/图标区域切换选中
   Widget _checkRow(int index, MockGear gear) {
     final checked = _selected.contains(index);
@@ -229,39 +299,48 @@ class _GearComboAddPageState extends State<GearComboAddPage> {
               child: _checkBox(checked),
             ),
             SizedBox(width: 14.w),
-            _gearIcon(gear, checked, onToggle: toggle),
+            GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onTap: toggle,
+              child: NetImage(
+                url: gear.image,
+                width: 64.w,
+                height: 64.w,
+                borderRadius: 10,
+              ),
+            ),
             SizedBox(width: 14.w),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
-                    gear.name,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
-                      fontSize: 15.sp,
-                      fontWeight: FontWeight.w600,
-                      color: Constants.INK,
-                    ),
-                  ),
-                  SizedBox(height: 6.w),
                   Row(
                     children: [
-                      Flexible(
+                      if (gear.tag.isNotEmpty) ...[
+                        GearTag(text: gear.tag, lime: gear.limeTag),
+                        SizedBox(width: 8.w),
+                      ],
+                      Expanded(
                         child: Text(
-                          gear.specLine,
+                          gear.name,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: TextStyle(
-                              fontSize: 12.sp, color: Constants.GRAY),
+                            fontSize: 15.sp,
+                            fontWeight: FontWeight.w600,
+                            color: Constants.INK,
+                          ),
                         ),
                       ),
-                      if (gear.tag.isNotEmpty) ...[
-                        SizedBox(width: 8.w),
-                        GearTag(text: gear.tag, lime: gear.limeTag),
-                      ],
                     ],
+                  ),
+                  SizedBox(height: 6.w),
+                  Text(
+                    gear.specLine,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                        fontSize: 12.sp, color: Constants.GRAY),
                   ),
                 ],
               ),
@@ -269,57 +348,6 @@ class _GearComboAddPageState extends State<GearComboAddPage> {
             SizedBox(width: 8.w),
             Icon(RemixIcons.arrow_right_s_line,
                 size: 20.w, color: kGearChevron),
-          ],
-        ),
-      ),
-    );
-  }
-
-  /// 装备图标区域：点击选中/取消选中，选中态 lime 边框 + 对勾角标
-  Widget _gearIcon(MockGear gear, bool checked, {required VoidCallback onToggle}) {
-    return GestureDetector(
-      behavior: HitTestBehavior.opaque,
-      onTap: onToggle,
-      child: Padding(
-        // 扩大点击区域，并为角标留出溢出空间
-        padding: EdgeInsets.all(5.w),
-        child: Stack(
-          clipBehavior: Clip.none,
-          children: [
-            Container(
-              width: 56.w,
-              height: 56.w,
-              padding: EdgeInsets.all(2.w),
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(10.r),
-                border: Border.all(
-                  color: checked ? Constants.LIME : Colors.transparent,
-                  width: 2,
-                ),
-              ),
-              child: NetImage(
-                url: gear.image,
-                width: double.infinity,
-                height: double.infinity,
-                borderRadius: 8,
-              ),
-            ),
-            if (checked)
-              Positioned(
-                top: -5.w,
-                right: -5.w,
-                child: Container(
-                  width: 18.w,
-                  height: 18.w,
-                  decoration: BoxDecoration(
-                    color: Constants.LIME,
-                    shape: BoxShape.circle,
-                    border: Border.all(color: Colors.white, width: 1.5),
-                  ),
-                  child: Icon(RemixIcons.check_line,
-                      size: 12.w, color: Constants.INK),
-                ),
-              ),
           ],
         ),
       ),

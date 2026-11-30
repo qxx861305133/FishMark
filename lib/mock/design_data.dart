@@ -86,12 +86,33 @@ class MockLikeMessage {
   final String avatar;
   final String action;
   final String date;
+  final String image; // 右侧渔获缩略图
 
   const MockLikeMessage({
     required this.userName,
     required this.avatar,
     required this.action,
     required this.date,
+    required this.image,
+  });
+}
+
+/// 评论回复消息
+class MockReplyMessage {
+  final String userName;
+  final String avatar;
+  final String action;
+  final String content; // 留言内容
+  final String date;
+  final String image;
+
+  const MockReplyMessage({
+    required this.userName,
+    required this.avatar,
+    required this.action,
+    required this.content,
+    required this.date,
+    required this.image,
   });
 }
 
@@ -227,6 +248,24 @@ class DesignData {
       title: '官方通知消息标题文案待替换',
       content: '官方通知消息正文描述文案待替换官方通知消息正文描述文案待替换官方通知消息正文描述文案待替换...',
       date: '2026年12月22日 18:34',
+      unread: true,
+    ),
+    MockOfficialMessage(
+      title: '官方通知消息标题文案待替换',
+      content: '官方通知消息正文描述文案待替换官方通知消息正文描述文案待替换官方通知消息正文描述文案待替换...',
+      date: '2026年12月22日 18:34',
+      unread: true,
+    ),
+    MockOfficialMessage(
+      title: '官方通知消息标题文案待替换',
+      content: '官方通知消息正文描述文案待替换官方通知消息正文描述文案待替换官方通知消息正文描述文案待替换...',
+      date: '2026年12月22日 18:34',
+      unread: true,
+    ),
+    MockOfficialMessage(
+      title: '官方通知消息标题文案待替换',
+      content: '官方通知消息正文描述文案待替换官方通知消息正文描述文案待替换官方通知消息正文描述文案待替换...',
+      date: '2026年12月22日 18:34',
     ),
     MockOfficialMessage(
       title: '官方通知消息标题文案待替换',
@@ -236,17 +275,25 @@ class DesignData {
   ];
 
   static final likeMessages = [
-    const MockLikeMessage(
-      userName: '路亚玩家',
-      avatar: 'https://picsum.photos/seed/luji-avatar/80/80',
-      action: '赞了你的渔获「马口鱼」',
-      date: '2026年12月22日 18:34',
-    ),
-    const MockLikeMessage(
-      userName: '钓鱼老王',
-      avatar: 'https://picsum.photos/seed/luji-wang/80/80',
-      action: '赞了你的渔获「翘嘴鲌」',
-      date: '2026年12月22日 16:02',
-    ),
+    for (int i = 0; i < 8; i++)
+      MockLikeMessage(
+        userName: '路亚大师',
+        avatar: 'https://picsum.photos/seed/luji-avatar/80/80',
+        action: '点赞了你的笔记',
+        date: '12月22日',
+        image: 'https://picsum.photos/seed/luji-like-$i/160/160',
+      ),
+  ];
+
+  static final replyMessages = [
+    for (int i = 0; i < 6; i++)
+      MockReplyMessage(
+        userName: '路亚大师',
+        avatar: 'https://picsum.photos/seed/luji-avatar/80/80',
+        action: '评论了你的笔记',
+        content: '留言内容文案待替换',
+        date: '12月22日',
+        image: 'https://picsum.photos/seed/luji-reply-$i/160/160',
+      ),
   ];
 }

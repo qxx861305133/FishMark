@@ -47,7 +47,7 @@ class _UnitSettingPageState extends State<UnitSettingPage> {
     return PreferredSize(
       preferredSize: Size.fromHeight(statusBar + 44.w),
       child: Container(
-        color: Colors.white,
+        color: Constants.INPUT_BG,
         child: SafeArea(
           bottom: false,
           child: SizedBox(
@@ -85,7 +85,7 @@ class _UnitSettingPageState extends State<UnitSettingPage> {
       padding: EdgeInsets.all(14.w),
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(20.r),
+        borderRadius: BorderRadius.circular(16.r),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -137,10 +137,10 @@ class _UnitSettingPageState extends State<UnitSettingPage> {
     return GestureDetector(
       onTap: onTap,
       child: Container(
-        height: 120.w,
+        height: 112.w,
         decoration: BoxDecoration(
-          color: selected ? Colors.white : Constants.INPUT_BG,
-          borderRadius: BorderRadius.circular(14.r),
+          color: selected ? Colors.white : const Color(0xFFEFF1F5),
+          borderRadius: BorderRadius.circular(12.r),
           border: selected
               ? Border.all(color: const Color(0xFFD9D9D9), width: 1.2.w)
               : null,
@@ -149,7 +149,7 @@ class _UnitSettingPageState extends State<UnitSettingPage> {
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             _unitIcon(groupTitle, option.code, selected ? strong : weak),
-            SizedBox(height: 12.w),
+            SizedBox(height: 10.w),
             // 选中圆点 + 文案
             Row(
               mainAxisAlignment: MainAxisAlignment.center,
@@ -160,7 +160,7 @@ class _UnitSettingPageState extends State<UnitSettingPage> {
                   option.label,
                   style: TextStyle(
                     fontSize: 14.sp,
-                    fontWeight: FontWeight.w500,
+                    fontWeight: selected ? FontWeight.w600 : FontWeight.w400,
                     color: selected ? Constants.INK : Constants.GRAY_LIGHT,
                   ),
                 ),
@@ -236,28 +236,61 @@ class _UnitSettingPageState extends State<UnitSettingPage> {
         );
         break;
       case '气瓶压力':
-        // 压力表：半圆顶
+        // 压力表：顶部气门杆 + 半圆顶内嵌单位文案
         shape = Column(
           children: [
             Container(
-              width: 40.w,
-              height: 18.w,
+              width: 10.w,
+              height: 7.w,
               decoration: BoxDecoration(
                 color: color,
-                borderRadius:
-                    BorderRadius.vertical(top: Radius.circular(20.r)),
+                borderRadius: BorderRadius.vertical(top: Radius.circular(3.r)),
               ),
             ),
-            _block('', 40.w, 20.w, 0, color, 12.sp,
-                radiusGeometry: const BorderRadius.vertical(
-                    bottom: Radius.circular(6))),
+            Container(
+              width: 42.w,
+              height: 40.w,
+              decoration: BoxDecoration(
+                color: color,
+                borderRadius: BorderRadius.vertical(
+                  top: Radius.circular(21.r),
+                  bottom: Radius.circular(6.r),
+                ),
+              ),
+              alignment: Alignment.center,
+              child: Text(
+                code,
+                style: TextStyle(
+                  fontSize: 12.sp,
+                  fontWeight: FontWeight.w800,
+                  color: Colors.white,
+                ),
+              ),
+            ),
           ],
         );
         break;
       case '温度':
       default:
-        // 温度计：细长条
-        shape = _block(code, 30.w, 46.w, 15.r, color, 13.sp);
+        // 温度计：细长条 + 右侧刻度
+        shape = Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            _block(code, 30.w, 46.w, 15.r, color, 13.sp),
+            SizedBox(width: 5.w),
+            Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: List.generate(3, (i) {
+                return Container(
+                  margin: EdgeInsets.only(bottom: 5.w),
+                  width: i == 2 ? 10.w : 7.w,
+                  height: 1.6.w,
+                  color: color,
+                );
+              }),
+            ),
+          ],
+        );
         break;
     }
     return SizedBox(height: 50.w, child: Center(child: shape));

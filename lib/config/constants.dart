@@ -1,6 +1,11 @@
 // ignore_for_file: constant_identifier_names
 import 'package:flutter/material.dart';
 
+/// UI 自测编译期参数：flutter build/run 追加
+/// --dart-define=UI_TEST=<route|tour> --dart-define=UI_TEST_AUTOLOGIN=1
+const String kUiTest = String.fromEnvironment('UI_TEST');
+const String kUiTestAutoLogin = String.fromEnvironment('UI_TEST_AUTOLOGIN');
+
 /// @desc 全局常量
 class Constants {
   // 调试模式
@@ -45,6 +50,11 @@ class Constants {
   static const Color GRAD_TOP = Color(0xFFEEFFC5);
   // 卡片底色
   static const Color CARD_BG = Color(0xFFFFFFFF);
+
+  // ===== 海洋主题（0.1x 登录流程设计稿） =====
+  // 深海蓝渐变（暂以渐变近似替代海洋大图，待设计师提供背景图资源后替换）
+  static const Color OCEAN_DEEP = Color(0xFF0A2540);
+  static const Color OCEAN_LIGHT = Color(0xFF1E4E79);
 
   // 主调色（深水蓝）
   static const Color PRIMARY_COLOR = Color.fromRGBO(11, 87, 98, 1.0);

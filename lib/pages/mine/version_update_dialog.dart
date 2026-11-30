@@ -21,9 +21,9 @@ class VersionUpdateDialog extends StatelessWidget {
         alignment: Alignment.topCenter,
         children: [
           Container(
-            margin: EdgeInsets.only(top: 44.w),
+            margin: EdgeInsets.only(top: 36.w),
             width: double.infinity,
-            padding: EdgeInsets.fromLTRB(24.w, 58.w, 24.w, 24.w),
+            padding: EdgeInsets.fromLTRB(24.w, 50.w, 24.w, 24.w),
             decoration: BoxDecoration(
               color: const Color(0xFFF8F8F8),
               borderRadius: BorderRadius.circular(24.r),
@@ -36,7 +36,7 @@ class VersionUpdateDialog extends StatelessWidget {
                   child: Text(
                     Global.t(MineData.updateTitle, 'New Version Available'),
                     style: TextStyle(
-                      fontSize: 17.sp,
+                      fontSize: 16.sp,
                       fontWeight: FontWeight.w700,
                       color: Constants.INK,
                     ),
@@ -88,7 +88,7 @@ class VersionUpdateDialog extends StatelessWidget {
           ),
           Positioned(
             top: 0,
-            child: AppLogo(size: 88),
+            child: AppLogo(size: 72, background: Constants.LIME),
           ),
         ],
       ),

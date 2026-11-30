@@ -149,6 +149,13 @@ class FishSpecies {
   bool? unlocked;
   // 首次解锁时间
   String? unlocked_at;
+  // 稀有度：common / rare / epic / legend
+  String? rarity;
+  // 渔获数量
+  int? catch_count;
+  // 个人记录体长 / 体重（图鉴卡展示）
+  String? record_length;
+  String? record_weight;
 
   FishSpecies({
     this.rid,
@@ -162,6 +169,10 @@ class FishSpecies {
     this.description,
     this.unlocked,
     this.unlocked_at,
+    this.rarity,
+    this.catch_count,
+    this.record_length,
+    this.record_weight,
   });
 
   FishSpecies.fromJson(Map<String, dynamic> json) {
@@ -176,6 +187,11 @@ class FishSpecies {
     description = json['description'];
     unlocked = json['unlocked'] ?? false;
     unlocked_at = json['unlocked_at'];
+    rarity = json['rarity'];
+    catch_count =
+        json['catch_count'] != null ? int.tryParse(json['catch_count'].toString()) : null;
+    record_length = json['record_length']?.toString();
+    record_weight = json['record_weight']?.toString();
   }
 
   /// 从 FishMark API 的 FishSpecies 结构映射
@@ -188,8 +204,15 @@ class FishSpecies {
       alias: json['name_en'] ?? json['scientific_name'],
       cover: json['image_url'] ?? json['cover'],
       habitat: json['category'],
+      bait: json['bait'] ?? json['recommended_bait']?.toString(),
+      season: json['season'] ?? json['best_season']?.toString(),
+      difficulty: json['difficulty']?.toString(),
       description: json['description'],
       unlocked: json['unlocked'] ?? (catchCount is num && catchCount > 0),
+      rarity: json['rarity'],
+      catch_count: catchCount is num ? catchCount.toInt() : null,
+      record_length: json['record_length']?.toString(),
+      record_weight: json['record_weight']?.toString(),
     );
   }
 
@@ -206,6 +229,10 @@ class FishSpecies {
     data['description'] = description;
     data['unlocked'] = unlocked;
     data['unlocked_at'] = unlocked_at;
+    data['rarity'] = rarity;
+    data['catch_count'] = catch_count;
+    data['record_length'] = record_length;
+    data['record_weight'] = record_weight;
     return data;
   }
 }

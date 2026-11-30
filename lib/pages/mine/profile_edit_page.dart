@@ -18,7 +18,7 @@ import 'package:FishMark/utils/tdt_api.dart';
 import 'package:FishMark/widgets/net_image.dart';
 import 'package:FishMark/widgets/ui_kit.dart';
 
-/// @desc 5.3.1 个人资料（头像上传 / 定位获取 / 保存均走接口）
+/// @desc 5.3.2 个人资料（头像上传 / 定位获取 / 保存均走接口）
 class ProfileEditPage extends StatefulWidget {
   const ProfileEditPage({super.key});
 
@@ -29,9 +29,9 @@ class ProfileEditPage extends StatefulWidget {
 class _ProfileEditPageState extends State<ProfileEditPage> {
   late final TextEditingController _nameController =
       TextEditingController(text: MineData.user.name);
-  String _gender = '男';
-  String _birthday = '1995-08-12';
-  String _location = '浙江 · 杭州';
+  String _gender = Global.t('保密', 'Secret');
+  String _birthday = '2005年12月22日';
+  String _location = '北京市 · 西城区';
   // 本地选中的头像（优先展示，上传成功后同步 user_update）
   String? _avatarPath;
   bool _uploadingAvatar = false;
@@ -114,125 +114,115 @@ class _ProfileEditPageState extends State<ProfileEditPage> {
       child: Scaffold(
         backgroundColor: Constants.INPUT_BG,
         appBar: _buildAppBar(context),
-        body: ListView(
-          padding: EdgeInsets.fromLTRB(16.w, 17.w, 16.w, 40.w),
-          children: [
-            // 头像（点击可更换）
-            Center(
-              child: GestureDetector(
-                onTap: _changeAvatar,
-                child: Stack(
-                  children: [
-                    Container(
-                      padding: EdgeInsets.all(3.w),
-                      decoration: BoxDecoration(
-                        shape: BoxShape.circle,
-                        border: Border.all(color: Colors.white, width: 2.w),
-                      ),
-                      child: _avatarPath != null
+        body: Padding(
+          padding: EdgeInsets.fromLTRB(16.w, 16.w, 16.w, 24.w),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              SizedBox(height: 10.w),
+              // 头像（点击可更换）
+              Center(
+                child: GestureDetector(
+                  onTap: _changeAvatar,
+                  child: Stack(
+                    clipBehavior: Clip.none,
+                    children: [
+                      _avatarPath != null
                           ? ClipOval(
                               child: Image.file(
                                 File(_avatarPath!),
-                                width: 76.w,
-                                height: 76.w,
+                                width: 96.w,
+                                height: 96.w,
                                 fit: BoxFit.cover,
                               ),
                             )
                           : NetImage(
                               url: MineData.user.avatar,
-                              width: 76.w,
-                              height: 76.w,
-                              borderRadius: 38.w,
+                              width: 96.w,
+                              height: 96.w,
+                              borderRadius: 48.w,
                             ),
-                    ),
-                    Positioned(
-                      right: 0,
-                      bottom: 0,
-                      child: Container(
-                        width: 26.w,
-                        height: 26.w,
-                        decoration: BoxDecoration(
-                          color: Constants.LIME,
-                          shape: BoxShape.circle,
-                          border: Border.all(color: Colors.white, width: 2.w),
+                      Positioned(
+                        right: 0,
+                        bottom: 0,
+                        child: Container(
+                          width: 38.w,
+                          height: 38.w,
+                          decoration: BoxDecoration(
+                            color: Constants.LIME,
+                            shape: BoxShape.circle,
+                            border: Border.all(color: Colors.white, width: 2.w),
+                          ),
+                          child: _uploadingAvatar
+                              ? Padding(
+                                  padding: EdgeInsets.all(8.w),
+                                  child: const CircularProgressIndicator(
+                                      strokeWidth: 1.5),
+                                )
+                              : Icon(RemixIcons.camera_fill,
+                                  size: 18.w, color: Constants.INK),
                         ),
-                        child: _uploadingAvatar
-                            ? Padding(
-                                padding: EdgeInsets.all(6.w),
-                                child: const CircularProgressIndicator(
-                                    strokeWidth: 1.5),
-                              )
-                            : Icon(RemixIcons.camera_fill,
-                                size: 14.w, color: Constants.INK),
                       ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-            SizedBox(height: 8.w),
-            Center(
-              child: GestureDetector(
-                onTap: _changeAvatar,
-                child: Text(
-                  Global.t('更换头像', 'Change Avatar'),
-                  style: TextStyle(
-                      fontSize: 12.5.sp, color: Constants.GRAY_LIGHT),
-                ),
-              ),
-            ),
-            SizedBox(height: 18.w),
-            // 表单
-            _buildGroup([
-              _buildInputRow(
-                Global.t('昵称', 'Nickname'),
-                TextField(
-                  controller: _nameController,
-                  style: TextStyle(
-                      fontSize: 14.5.sp,
-                      color: Constants.INK,
-                      fontWeight: FontWeight.w500),
-                  textAlign: TextAlign.end,
-                  decoration: InputDecoration(
-                    isCollapsed: true,
-                    border: InputBorder.none,
-                    hintText: Global.t('输入昵称', 'Enter nickname'),
-                    hintStyle:
-                        TextStyle(fontSize: 14.5.sp, color: Constants.GRAY_LIGHT),
+                    ],
                   ),
                 ),
               ),
-              _divider(),
-              _buildRow(Global.t('性别', 'Gender'), _gender, onTap: _pickGender),
-              _divider(),
-              _buildRow(Global.t('生日', 'Birthday'), _birthday,
-                  onTap: _pickBirthday),
-              _divider(),
-              _buildRow(
-                Global.t('所在地', 'Location'),
-                _locating ? '定位中…' : _location,
-                onTap: _pickLocation,
+              SizedBox(height: 32.w),
+              // 表单
+              _buildGroup([
+                // 昵称：输入框右对齐，样式与设计稿值文案一致
+                _buildInputRow(
+                  Global.t('昵称', 'Nickname'),
+                  TextField(
+                    controller: _nameController,
+                    style: TextStyle(
+                        fontSize: 14.5.sp, color: Constants.GRAY_LIGHT),
+                    textAlign: TextAlign.end,
+                    decoration: InputDecoration(
+                      isCollapsed: true,
+                      border: InputBorder.none,
+                      hintText: Global.t('输入昵称', 'Enter nickname'),
+                      hintStyle: TextStyle(
+                          fontSize: 14.5.sp, color: Constants.GRAY_LIGHT),
+                    ),
+                  ),
+                ),
+                _divider(),
+                _buildRow(Global.t('性别', 'Gender'), _gender, onTap: _pickGender),
+                _divider(),
+                _buildRow(Global.t('生日', 'Birthday'), _birthday,
+                    onTap: _pickBirthday, showChevron: false),
+                _divider(),
+                // 位置：右侧定位图标（点击获取定位）
+                _buildRow(
+                  Global.t('位置', 'Location'),
+                  _locating ? Global.t('定位中…', 'Locating…') : _location,
+                  onTap: _pickLocation,
+                  trailingIcon: Icon(RemixIcons.map_pin_2_fill,
+                      size: 19.w, color: Constants.INK),
+                ),
+              ]),
+              const Spacer(),
+              // 更新资料
+              InkButton(
+                text: Global.t('更新资料', 'Update Profile'),
+                height: 48,
+                onPressed: _save,
               ),
-            ]),
-            SizedBox(height: 28.w),
-            LimeButton(
-              text: Global.t('保存', 'Save'),
-              height: 46,
-              onPressed: _save,
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );
   }
 
-  // 顶部导航
+  // 顶部导航（底色与页面一致）
   PreferredSizeWidget _buildAppBar(BuildContext context) {
     final double statusBar = MediaQuery.of(context).padding.top;
     return PreferredSize(
       preferredSize: Size.fromHeight(statusBar + 44.w),
       child: Container(
-        color: Colors.white,
+        color: Constants.INPUT_BG,
         child: SafeArea(
           bottom: false,
           child: SizedBox(
@@ -276,37 +266,48 @@ class _ProfileEditPageState extends State<ProfileEditPage> {
 
   Widget _divider() {
     return Container(
-      margin: EdgeInsets.only(left: 14.w),
+      margin: EdgeInsets.symmetric(horizontal: 16.w),
       height: 0.5.w,
       color: const Color(0xFFEFEFEF),
     );
   }
 
-  // 普通行：label + 值 + 箭头
-  Widget _buildRow(String label, String value, {VoidCallback? onTap}) {
+  // 普通行：label + 值 + 可选图标
+  Widget _buildRow(
+    String label,
+    String value, {
+    VoidCallback? onTap,
+    Widget? trailingIcon,
+    bool showChevron = true,
+  }) {
     return InkWell(
       onTap: onTap,
       child: Container(
-        height: 52.w,
-        padding: EdgeInsets.symmetric(horizontal: 14.w),
+        height: 56.w,
+        padding: EdgeInsets.symmetric(horizontal: 16.w),
         child: Row(
           children: [
             Text(
               label,
               style: TextStyle(
                 fontSize: 15.sp,
-                fontWeight: FontWeight.w500,
+                fontWeight: FontWeight.w600,
                 color: Constants.INK,
               ),
             ),
             const Spacer(),
             Text(
               value,
-              style: TextStyle(fontSize: 14.sp, color: Constants.GRAY),
+              style: TextStyle(fontSize: 14.sp, color: Constants.GRAY_LIGHT),
             ),
-            SizedBox(width: 4.w),
-            Icon(RemixIcons.arrow_right_s_line,
-                size: 20.w, color: const Color(0xFFB8BCC4)),
+            if (trailingIcon != null) ...[
+              SizedBox(width: 8.w),
+              trailingIcon,
+            ] else if (showChevron) ...[
+              SizedBox(width: 4.w),
+              Icon(RemixIcons.arrow_right_s_line,
+                  size: 20.w, color: const Color(0xFFB8BCC4)),
+            ],
           ],
         ),
       ),
@@ -316,15 +317,15 @@ class _ProfileEditPageState extends State<ProfileEditPage> {
   // 输入行：label + 输入框
   Widget _buildInputRow(String label, Widget field) {
     return Container(
-      height: 52.w,
-      padding: EdgeInsets.symmetric(horizontal: 14.w),
+      height: 56.w,
+      padding: EdgeInsets.symmetric(horizontal: 16.w),
       child: Row(
         children: [
           Text(
             label,
             style: TextStyle(
               fontSize: 15.sp,
-              fontWeight: FontWeight.w500,
+              fontWeight: FontWeight.w600,
               color: Constants.INK,
             ),
           ),
@@ -379,10 +380,9 @@ class _ProfileEditPageState extends State<ProfileEditPage> {
     );
   }
 
-  // 生日选择
+  // 生日选择（展示格式与设计稿一致：yyyy年M月d日）
   Future<void> _pickBirthday() async {
-    final initial = DateTime.tryParse(_birthday) ??
-        DateTime(1995, 8, 12);
+    final initial = DateTime(2005, 12, 22);
     final picked = await showDatePicker(
       context: context,
       initialDate: initial,
@@ -392,7 +392,7 @@ class _ProfileEditPageState extends State<ProfileEditPage> {
     if (picked != null) {
       setState(() {
         _birthday =
-            '${picked.year}-${picked.month.toString().padLeft(2, '0')}-${picked.day.toString().padLeft(2, '0')}';
+            '${picked.year}年${picked.month}月${picked.day}日';
       });
     }
   }

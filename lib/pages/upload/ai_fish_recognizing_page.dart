@@ -55,6 +55,7 @@ class _AiFishRecognizingPageState extends State<AiFishRecognizingPage> {
               recognition: Map<String, dynamic>.from(
                 result['data']['recognition'],
               ),
+              imagePath: widget.imagePath,
             ),
           ),
         );
@@ -124,8 +125,8 @@ class _AiFishRecognizingPageState extends State<AiFishRecognizingPage> {
                       children: [
                         // 抠图白边贴纸效果：用户实拍图
                         Container(
-                          width: 250.w,
-                          height: 320.w,
+                          width: 280.w,
+                          height: 360.w,
                           decoration: BoxDecoration(
                             borderRadius: BorderRadius.circular(24.r),
                             border: Border.all(color: Colors.white, width: 8.w),
@@ -161,7 +162,7 @@ class _AiFishRecognizingPageState extends State<AiFishRecognizingPage> {
                               style: TextStyle(
                                 fontSize: 15.sp,
                                 fontWeight: FontWeight.w500,
-                                color: Colors.white,
+                                color: Constants.LIME,
                               ),
                             ),
                           ],

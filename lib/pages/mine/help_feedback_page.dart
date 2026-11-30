@@ -9,18 +9,249 @@ import 'package:FishMark/config/global.dart';
 import 'package:FishMark/mock/mine_data.dart';
 import 'package:FishMark/widgets/ui_kit.dart';
 
-/// @desc 5.3.5 帮助与反馈（设计稿暂缺，简洁样式 mock）
-/// 长列表支持下拉刷新 + 上拉加载更多（Future.delayed 模拟请求）
-class HelpFeedbackPage extends StatefulWidget {
+/// @desc 5.3.6 帮助与反馈（照片头 + 菜单卡片；常见问题保留下拉刷新/上拉加载演示）
+class HelpFeedbackPage extends StatelessWidget {
   const HelpFeedbackPage({super.key});
 
   @override
-  State<HelpFeedbackPage> createState() => _HelpFeedbackPageState();
+  Widget build(BuildContext context) {
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: SystemUiOverlayStyle.light,
+      child: Scaffold(
+        backgroundColor: Constants.INPUT_BG,
+        body: Stack(
+          // 强制撑满：Stack 内唯一非定位子（导航行）不撑宽，否则整个 Stack 塌缩
+          fit: StackFit.expand,
+          children: [
+            // 顶部照片（本地水面图，与设计稿一致；固定高度避免约束塌缩）
+            Positioned(
+              top: 0,
+              left: 0,
+              right: 0,
+              height: 232.w,
+              child: Image.asset(
+                'assets/images/water_bg.png',
+                fit: BoxFit.cover,
+                errorBuilder: (_, _, _) =>
+                    Container(color: const Color(0xFF2B3A4A)),
+              ),
+            ),
+            // 浅色面板（上移盖住照片底部，大圆角衔接）
+            Positioned.fill(
+              top: 216.w,
+              child: Container(
+                decoration: BoxDecoration(
+                  color: Constants.INPUT_BG,
+                  borderRadius: BorderRadius.vertical(top: Radius.circular(24.r)),
+                ),
+                padding: EdgeInsets.fromLTRB(16.w, 24.w, 16.w, 24.w),
+                child: _buildMenuCard(context),
+              ),
+            ),
+            // 照片垂直中部：毛玻璃返回 + 白色标题（对照设计稿）
+            SafeArea(
+              bottom: false,
+              child: Padding(
+                padding: EdgeInsets.only(top: 42.w),
+                child: SizedBox(
+                  height: 44.w,
+                  child: Stack(
+                    alignment: Alignment.center,
+                    children: [
+                      Text(
+                        Global.t('帮助与反馈', 'Help & Feedback'),
+                        style: TextStyle(
+                          fontSize: 17.sp,
+                          fontWeight: FontWeight.w700,
+                          color: Colors.white,
+                        ),
+                      ),
+                      Positioned(
+                        left: 16.w,
+                        child: GestureDetector(
+                          onTap: () => Navigator.of(context).maybePop(),
+                          child: Container(
+                            width: 38.w,
+                            height: 38.w,
+                            decoration: BoxDecoration(
+                              shape: BoxShape.circle,
+                              color: Colors.black.withValues(alpha: 0.25),
+                            ),
+                            child: Icon(RemixIcons.arrow_left_s_line,
+                                size: 24.w, color: Colors.white),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  // 菜单卡片
+  Widget _buildMenuCard(BuildContext context) {
+    final rows = <(IconData, String, VoidCallback)>[
+      (
+        RemixIcons.question_mark,
+        Global.t('常见问题', 'FAQ'),
+        () => Navigator.of(context).push(
+              MaterialPageRoute(builder: (_) => const _FaqListPage()),
+            ),
+      ),
+      (
+        RemixIcons.book_open_line,
+        Global.t('使用指南', 'Guide'),
+        () => Fluttertoast.showToast(
+            msg: Global.t('使用指南（演示）', 'Guide (demo)')),
+      ),
+      (
+        RemixIcons.edit_box_line,
+        Global.t('问题反馈', 'Report Issue'),
+        () => _showFeedbackSheet(context),
+      ),
+      (
+        RemixIcons.message_2_line,
+        Global.t('意见建议', 'Suggestions'),
+        () => _showFeedbackSheet(context),
+      ),
+    ];
+    return Container(
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(16.r),
+      ),
+      child: Column(
+        children: List.generate(rows.length, (index) {
+          return Column(
+            children: [
+              _buildRow(rows[index].$1, rows[index].$2, rows[index].$3),
+              if (index != rows.length - 1)
+                Container(
+                  margin: EdgeInsets.only(left: 54.w, right: 16.w),
+                  height: 0.5.w,
+                  color: const Color(0xFFEFEFEF),
+                ),
+            ],
+          );
+        }),
+      ),
+    );
+  }
+
+  Widget _buildRow(IconData icon, String label, VoidCallback onTap) {
+    return InkWell(
+      onTap: onTap,
+      child: Container(
+        height: 64.w,
+        padding: EdgeInsets.symmetric(horizontal: 16.w),
+        child: Row(
+          children: [
+            Icon(icon, size: 22.w, color: Constants.INK),
+            SizedBox(width: 14.w),
+            Expanded(
+              child: Text(
+                label,
+                style: TextStyle(
+                  fontSize: 15.5.sp,
+                  fontWeight: FontWeight.w500,
+                  color: Constants.INK,
+                ),
+              ),
+            ),
+            Icon(RemixIcons.arrow_right_s_line,
+                size: 20.w, color: const Color(0xFFB8BCC4)),
+          ],
+        ),
+      ),
+    );
+  }
+
+  // ===== 反馈弹层（问题反馈 / 意见建议共用）=====
+  void _showFeedbackSheet(BuildContext context) {
+    final controller = TextEditingController();
+    showModalBottomSheet(
+      context: context,
+      backgroundColor: Colors.white,
+      isScrollControlled: true,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20.r)),
+      ),
+      builder: (sheetContext) {
+        return Padding(
+          padding: EdgeInsets.fromLTRB(
+              20.w, 20.w, 20.w, 20.w + MediaQuery.of(sheetContext).viewInsets.bottom),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                Global.t('欢迎反馈', 'Feedback'),
+                style: TextStyle(
+                  fontSize: 17.sp,
+                  fontWeight: FontWeight.w700,
+                  color: Constants.INK,
+                ),
+              ),
+              SizedBox(height: 14.w),
+              TextField(
+                controller: controller,
+                maxLines: 4,
+                maxLength: 200,
+                style: TextStyle(fontSize: 14.sp, color: Constants.INK),
+                decoration: InputDecoration(
+                  filled: true,
+                  fillColor: Constants.INPUT_BG,
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(12.r),
+                    borderSide: BorderSide.none,
+                  ),
+                  counterText: '',
+                  hintText: Global.t('请描述您遇到的问题或建议…',
+                      'Describe your issue or suggestion…'),
+                  hintStyle:
+                      TextStyle(fontSize: 14.sp, color: Constants.GRAY_LIGHT),
+                ),
+              ),
+              SizedBox(height: 14.w),
+              LimeButton(
+                text: Global.t('提交', 'Submit'),
+                height: 44,
+                onPressed: () {
+                  if (controller.text.trim().isEmpty) {
+                    Fluttertoast.showToast(
+                        msg: Global.t(
+                            '请先填写反馈内容', 'Please write something first'));
+                    return;
+                  }
+                  Navigator.of(sheetContext).pop();
+                  Fluttertoast.showToast(
+                      msg: Global.t(
+                          '感谢您的反馈（演示）', 'Thanks for your feedback (demo)'));
+                },
+              ),
+            ],
+          ),
+        );
+      },
+    );
+  }
 }
 
-class _HelpFeedbackPageState extends State<HelpFeedbackPage> {
+/// @desc 常见问题列表（保留下拉刷新 + 上拉加载更多演示）
+class _FaqListPage extends StatefulWidget {
+  const _FaqListPage();
+
+  @override
+  State<_FaqListPage> createState() => _FaqListPageState();
+}
+
+class _FaqListPageState extends State<_FaqListPage> {
   final ScrollController _scrollController = ScrollController();
-  final TextEditingController _feedbackController = TextEditingController();
 
   late List<Map<String, String>> _faqs;
   int _page = 0; // 已加载的追加页数
@@ -37,7 +268,6 @@ class _HelpFeedbackPageState extends State<HelpFeedbackPage> {
   @override
   void dispose() {
     _scrollController.dispose();
-    _feedbackController.dispose();
     super.dispose();
   }
 
@@ -88,16 +318,6 @@ class _HelpFeedbackPageState extends State<HelpFeedbackPage> {
             physics: const AlwaysScrollableScrollPhysics(),
             padding: EdgeInsets.fromLTRB(16.w, 17.w, 16.w, 40.w),
             children: [
-              // 常见问题
-              Text(
-                Global.t('常见问题', 'FAQ'),
-                style: TextStyle(
-                  fontSize: 15.sp,
-                  fontWeight: FontWeight.w700,
-                  color: Constants.INK,
-                ),
-              ),
-              SizedBox(height: 12.w),
               _buildFaqList(),
               // 加载更多状态
               if (_loadingMore)
@@ -122,18 +342,6 @@ class _HelpFeedbackPageState extends State<HelpFeedbackPage> {
                     ),
                   ),
                 ),
-              SizedBox(height: 18.w),
-              // 意见反馈
-              Text(
-                Global.t('意见反馈', 'Feedback'),
-                style: TextStyle(
-                  fontSize: 15.sp,
-                  fontWeight: FontWeight.w700,
-                  color: Constants.INK,
-                ),
-              ),
-              SizedBox(height: 12.w),
-              _buildFeedbackCard(),
             ],
           ),
         ),
@@ -147,7 +355,7 @@ class _HelpFeedbackPageState extends State<HelpFeedbackPage> {
     return PreferredSize(
       preferredSize: Size.fromHeight(statusBar + 44.w),
       child: Container(
-        color: Colors.white,
+        color: Constants.INPUT_BG,
         child: SafeArea(
           bottom: false,
           child: SizedBox(
@@ -156,7 +364,7 @@ class _HelpFeedbackPageState extends State<HelpFeedbackPage> {
               alignment: Alignment.center,
               children: [
                 Text(
-                  Global.t('帮助与反馈', 'Help & Feedback'),
+                  Global.t('常见问题', 'FAQ'),
                   style: TextStyle(
                     fontSize: 17.sp,
                     fontWeight: FontWeight.w700,
@@ -231,51 +439,6 @@ class _HelpFeedbackPageState extends State<HelpFeedbackPage> {
             ],
           );
         }),
-      ),
-    );
-  }
-
-  // 意见反馈卡片
-  Widget _buildFeedbackCard() {
-    return Container(
-      padding: EdgeInsets.all(14.w),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(16.r),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          TextField(
-            controller: _feedbackController,
-            maxLines: 4,
-            maxLength: 200,
-            style: TextStyle(fontSize: 14.sp, color: Constants.INK),
-            decoration: InputDecoration(
-              border: InputBorder.none,
-              counterText: '',
-              hintText: Global.t('请描述您遇到的问题或建议…',
-                  'Describe your issue or suggestion…'),
-              hintStyle: TextStyle(fontSize: 14.sp, color: Constants.GRAY_LIGHT),
-            ),
-          ),
-          SizedBox(height: 12.w),
-          LimeButton(
-            text: Global.t('提交', 'Submit'),
-            height: 44,
-            onPressed: () {
-              if (_feedbackController.text.trim().isEmpty) {
-                Fluttertoast.showToast(
-                    msg: Global.t('请先填写反馈内容', 'Please write something first'));
-                return;
-              }
-              _feedbackController.clear();
-              FocusScope.of(context).unfocus();
-              Fluttertoast.showToast(
-                  msg: Global.t('感谢您的反馈（演示）', 'Thanks for your feedback (demo)'));
-            },
-          ),
-        ],
       ),
     );
   }

@@ -69,6 +69,7 @@ class MockGearCombo {
   final List<MockGear> items;
   final String lastUsed;
   final int fishCount;
+  final int users; // 正在使用的钓友数（装备大厅展示）
 
   const MockGearCombo({
     required this.name,
@@ -78,10 +79,15 @@ class MockGearCombo {
     required this.items,
     required this.lastUsed,
     required this.fishCount,
+    this.users = 0,
   });
 }
 
 class GearData {
+  /// 4.1.1 装备大厅顶部大图
+  static const String hallHero =
+      'https://picsum.photos/seed/gear-hall-hero/750/440';
+
   /// 4.1.1 分类筛选
   static const List<String> categories = ['全部', '鱼竿', '鱼轮', '路亚饵', '其他'];
 
@@ -102,11 +108,10 @@ class GearData {
       detailName: 'Shimano Expride',
       brand: 'Shimano',
       model: 'STREAM',
-      category: '鱼竿',
+      category: '鱼轮',
       specLine: '2.13m · ML · 5～18g',
-      tag: '使用中',
-      limeTag: true,
-      image: 'https://picsum.photos/seed/gear-rod-2/400/400',
+      tag: '渔获最多',
+      image: 'https://picsum.photos/seed/gear-reel-1/400/400',
     ),
     MockGear(
       name: '路亚竿 Shimano Expride',
@@ -115,7 +120,7 @@ class GearData {
       model: 'STREAM',
       category: '路亚饵',
       specLine: '2.13m · ML · 5～18g',
-      tag: '数量 *3',
+      tag: '最新',
       image: 'https://picsum.photos/seed/gear-lure-1/400/400',
     ),
     MockGear(
@@ -125,6 +130,7 @@ class GearData {
       model: 'STREAM',
       category: '鱼竿',
       specLine: '2.13m · ML · 5～18g',
+      tag: '常用',
       image: 'https://picsum.photos/seed/gear-rod-3/400/400',
     ),
     MockGear(
@@ -134,7 +140,18 @@ class GearData {
       model: 'STREAM',
       category: '鱼轮',
       specLine: '2.13m · ML · 5～18g',
-      image: 'https://picsum.photos/seed/gear-reel-1/400/400',
+      tag: '渔获最多',
+      image: 'https://picsum.photos/seed/gear-reel-2/400/400',
+    ),
+    MockGear(
+      name: '路亚竿 Shimano Expride',
+      detailName: 'Shimano Expride',
+      brand: 'Shimano',
+      model: 'STREAM',
+      category: '路亚饵',
+      specLine: '2.13m · ML · 5～18g',
+      tag: '最新',
+      image: 'https://picsum.photos/seed/gear-lure-2/400/400',
     ),
   ];
 
@@ -157,7 +174,7 @@ class GearData {
       model: 'Zillion SV',
       category: '鱼轮',
       specLine: '7.1:1 · 右手',
-      tag: '数量 *3',
+      tag: '渔获最多',
       image: 'https://picsum.photos/seed/gear-reel-2/400/400',
     ),
     MockGear(
@@ -167,8 +184,7 @@ class GearData {
       model: 'Vision 90',
       category: '路亚饵',
       specLine: '90mm · 12g',
-      tag: '使用中',
-      limeTag: true,
+      tag: '最新',
       image: 'https://picsum.photos/seed/gear-lure-2/400/400',
     ),
   ];
@@ -183,6 +199,7 @@ class GearData {
       items: comboCandidates,
       lastUsed: '11月22日',
       fishCount: 25,
+      users: 356,
     ),
     MockGearCombo(
       name: '溪流轻量组合',
@@ -192,6 +209,7 @@ class GearData {
       items: comboCandidates,
       lastUsed: '11月22日',
       fishCount: 25,
+      users: 356,
     ),
   ];
 
@@ -205,14 +223,15 @@ class GearData {
     MockGearSpec(label: '软度', value: '110cm'),
   ];
 
-  /// 4.2.1 使用记录
-  static const String detailFishCount = '12';
-  static const String detailLastUsed = '12月24日';
+  /// 4.2.1 详情统计（渔获总数 / 渔获总重 / 使用次数）
+  static const String detailCaughtTotal = '128';
+  static const String detailTotalWeight = '84.56';
+  static const String detailUseCount = '25';
   static const String detailMoreCount = '+9';
   static const List<String> recordPhotos = [
-    'https://picsum.photos/seed/gear-fish-1/240/180',
-    'https://picsum.photos/seed/gear-fish-2/240/180',
-    'https://picsum.photos/seed/gear-fish-3/240/180',
+    'https://picsum.photos/seed/gear-fish-1/300/300',
+    'https://picsum.photos/seed/gear-fish-2/300/300',
+    'https://picsum.photos/seed/gear-fish-3/300/300',
   ];
 
   /// 4.2.1 备注

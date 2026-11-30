@@ -13,6 +13,8 @@ const Color kGearChipText = Color(0xFF6E85A3); // 未选中筛选/分段文字
 const Color kGearChevron = Color(0xFFC1D1E6); // 列表右箭头
 const Color kGearSpecLabel = Color(0xFF7B93B2); // 详情规格标签
 const Color kGearAsterisk = Color(0xFFFF4B4B); // 必填星号
+const Color kGearGreen = Color(0xFF2E9E4F); // 组合页数据强调绿
+const Color kGearStatLabel = Color(0xFF9CA3AF); // 深色统计条标签文字
 
 /// 装备状态标签（常用 / 使用中 / 数量 *3）
 class GearTag extends StatelessWidget {

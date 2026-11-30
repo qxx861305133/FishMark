@@ -149,7 +149,7 @@ class _SpotInfoPageState extends State<SpotInfoPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: Constants.BG_COLOR,
       appBar: AppBar(
         backgroundColor: Colors.white,
         surfaceTintColor: Colors.transparent,
@@ -168,7 +168,9 @@ class _SpotInfoPageState extends State<SpotInfoPage> {
           ),
         ),
       ),
-      body: SingleChildScrollView(
+      body: Container(
+        color: Colors.white,
+        child: SingleChildScrollView(
         padding: EdgeInsets.fromLTRB(24.w, 8.w, 24.w, 24.w),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -275,6 +277,7 @@ class _SpotInfoPageState extends State<SpotInfoPage> {
           SizedBox(height: 8.w),
         ],
         ),
+        ),
       ),
       // 确认上传：固定底部
       bottomNavigationBar: SafeArea(
@@ -357,7 +360,8 @@ class _SpotInfoPageState extends State<SpotInfoPage> {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Icon(RemixIcons.add_circle_line, size: 20.w, color: Constants.INK),
+            Icon(RemixIcons.add_circle_fill,
+                size: 22.w, color: const Color(0xFF64748B)),
             SizedBox(height: 6.w),
             Text(
               '上传照片',
@@ -427,6 +431,9 @@ class _SpotInfoPageState extends State<SpotInfoPage> {
         decoration: BoxDecoration(
           color: selected ? Constants.LIME : Constants.INPUT_BG,
           borderRadius: BorderRadius.circular(999),
+          border: selected
+              ? Border.all(color: const Color(0xFFB7E62E))
+              : null,
         ),
         child: Text(
           type,
@@ -515,7 +522,8 @@ class _SpotInfoPageState extends State<SpotInfoPage> {
               color: Constants.INPUT_BG,
               borderRadius: BorderRadius.circular(12.r),
             ),
-            child: Icon(RemixIcons.add_circle_line, size: 20.w, color: Constants.INK),
+            child: Icon(RemixIcons.add_circle_fill,
+                size: 22.w, color: const Color(0xFF64748B)),
           ),
           SizedBox(height: 6.w),
           Text('添加', style: TextStyle(fontSize: 11.sp, color: Constants.INK)),

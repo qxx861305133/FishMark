@@ -57,12 +57,15 @@ class RecordComboItem {
   final String image;
   final String name;
   final String desc;
+  // 组合内装备缩略图（卡片底部三小图）
+  final List<String> thumbs;
   final bool selected;
 
   const RecordComboItem({
     required this.image,
     required this.name,
     required this.desc,
+    this.thumbs = const [],
     this.selected = false,
   });
 }
@@ -168,20 +171,35 @@ class ReportData {
   /// 常用组合
   static const List<RecordComboItem> combos = [
     RecordComboItem(
-      image: 'https://picsum.photos/seed/luji-combo-1/160/160',
+      image: 'https://picsum.photos/seed/luji-combo-1/400/260',
       name: '溪流轻量组合',
-      desc: '溪流小型鱼种，轻量灵敏，适合马口白条等。',
+      desc: '溪流小型鱼种，轻量灵敏，适合马口、白条等',
+      thumbs: [
+        'https://picsum.photos/seed/luji-gear-rod-1/160/160',
+        'https://picsum.photos/seed/luji-gear-rod-2/160/160',
+        'https://picsum.photos/seed/luji-gear-rod-3/160/160',
+      ],
       selected: true,
     ),
     RecordComboItem(
-      image: 'https://picsum.photos/seed/luji-combo-2/160/160',
+      image: 'https://picsum.photos/seed/luji-combo-2/400/260',
       name: '溪流轻量组合',
-      desc: '溪流小型鱼种，轻量灵敏，适合马口白条等。',
+      desc: '溪流小型鱼种，轻量灵敏，适合马口、白条等',
+      thumbs: [
+        'https://picsum.photos/seed/luji-gear-rod-2/160/160',
+        'https://picsum.photos/seed/luji-gear-rod-3/160/160',
+        'https://picsum.photos/seed/luji-gear-rod-1/160/160',
+      ],
     ),
     RecordComboItem(
-      image: 'https://picsum.photos/seed/luji-combo-3/160/160',
+      image: 'https://picsum.photos/seed/luji-combo-3/400/260',
       name: '水库远投组合',
-      desc: '深水远投搜索，适合翘嘴鳜鱼等目标鱼。',
+      desc: '深水远投搜索，适合翘嘴鳜鱼等目标鱼',
+      thumbs: [
+        'https://picsum.photos/seed/luji-gear-rod-3/160/160',
+        'https://picsum.photos/seed/luji-gear-rod-1/160/160',
+        'https://picsum.photos/seed/luji-gear-rod-2/160/160',
+      ],
     ),
   ];
 

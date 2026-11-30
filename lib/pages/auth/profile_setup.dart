@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:fluttertoast/fluttertoast.dart';
 import 'package:geolocator/geolocator.dart';
@@ -104,15 +105,15 @@ class _ProfileSetupPageState extends State<ProfileSetupPage> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: Colors.white,
-      body: TopGradientBox(
-        child: SafeArea(
-          child: SingleChildScrollView(
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: SystemUiOverlayStyle.light,
+      child: Scaffold(
+        body: OceanBackgroundBox(
+          child: SafeArea(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                // 右上角跳过
+                // 右上角跳过：半透明白胶囊
                 Align(
                   alignment: Alignment.topRight,
                   child: Padding(
@@ -121,88 +122,32 @@ class _ProfileSetupPageState extends State<ProfileSetupPage> {
                       onTap: _goHome,
                       child: Container(
                         padding: EdgeInsets.symmetric(
-                            horizontal: 16.w, vertical: 6.w),
+                            horizontal: 18.w, vertical: 8.w),
                         decoration: BoxDecoration(
-                          color: Colors.white,
-                          borderRadius: BorderRadius.circular(16.r),
+                          color: Colors.white.withValues(alpha: 0.25),
+                          borderRadius: BorderRadius.circular(18.r),
                         ),
                         child: Text(
                           Global.t('跳过', 'Skip'),
                           style: TextStyle(
                             fontSize: 14.sp,
-                            fontWeight: FontWeight.w600,
-                            color: const Color(0xFF21582F),
+                            fontWeight: FontWeight.w500,
+                            color: Colors.white,
                           ),
                         ),
                       ),
                     ),
                   ),
                 ),
-                SizedBox(height: 36.w),
-                // 头像（点击更换）
-                Center(
-                  child: GestureDetector(
-                    onTap: _changeAvatar,
-                    child: Stack(
-                      clipBehavior: Clip.none,
-                      children: [
-                        Container(
-                          padding: EdgeInsets.all(3.w),
-                          decoration: BoxDecoration(
-                            shape: BoxShape.circle,
-                            border: Border.all(color: Colors.white, width: 2.w),
-                          ),
-                          child: _avatarPath != null
-                              ? ClipOval(
-                                  child: Image.file(
-                                    File(_avatarPath!),
-                                    width: 96.w,
-                                    height: 96.w,
-                                    fit: BoxFit.cover,
-                                  ),
-                                )
-                              : NetImage(
-                                  url: MineData.user.avatar,
-                                  width: 96.w,
-                                  height: 96.w,
-                                  borderRadius: 48.w,
-                                ),
-                        ),
-                        Positioned(
-                          right: -2.w,
-                          bottom: 0,
-                          child: Container(
-                            width: 32.w,
-                            height: 32.w,
-                            decoration: BoxDecoration(
-                              color: Constants.LIME,
-                              shape: BoxShape.circle,
-                              border: Border.all(
-                                  color: Colors.white, width: 2.w),
-                            ),
-                            child: _uploadingAvatar
-                                ? Padding(
-                                    padding: EdgeInsets.all(8.w),
-                                    child: const CircularProgressIndicator(
-                                        strokeWidth: 1.5),
-                                  )
-                                : Icon(
-                                    RemixIcons.camera_fill,
-                                    size: 18.w,
-                                    color: Constants.INK,
-                                  ),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-                SizedBox(height: 68.w),
+                const Spacer(flex: 3),
+                // 头像：白色虚线圆环 + 荧光绿相机角标（点击更换）
+                Center(child: _buildAvatar()),
+                const Spacer(flex: 2),
                 Padding(
                   padding: EdgeInsets.symmetric(horizontal: pagePadding),
                   child: Column(
                     children: [
-                      FillInput(
+                      GlassInput(
                         controller: _nameController,
                         hint: Global.t('请输入您的昵称', 'Enter your nickname'),
                       ),
@@ -210,7 +155,7 @@ class _ProfileSetupPageState extends State<ProfileSetupPage> {
                       // 所在地（点击定位）
                       GestureDetector(
                         onTap: _pickLocation,
-                        child: FillInput(
+                        child: GlassInput(
                           readOnly: true,
                           controller: _locationController,
                           hint: Global.t('请选择您的位置', 'Select your location'),
@@ -219,19 +164,28 @@ class _ProfileSetupPageState extends State<ProfileSetupPage> {
                             child: Icon(
                               RemixIcons.map_pin_2_fill,
                               size: 20.w,
-                              color: Constants.INK,
+                              color: Colors.white,
                             ),
                           ),
                         ),
                       ),
-                      SizedBox(height: 44.w),
-                      LimeButton(
-                        text: Global.t('确 定', 'Confirm'),
-                        onPressed: _confirm,
-                      ),
                     ],
                   ),
                 ),
+                const Spacer(flex: 3),
+                // 确定：白色胶囊大按钮
+                Padding(
+                  padding: EdgeInsets.symmetric(horizontal: pagePadding),
+                  child: LimeButton(
+                    text: Global.t('确定', 'Confirm'),
+                    height: 52,
+                    fontSize: 16,
+                    background: Colors.white,
+                    textColor: Constants.INK,
+                    onPressed: _confirm,
+                  ),
+                ),
+                SizedBox(height: 24.w),
               ],
             ),
           ),
@@ -239,4 +193,111 @@ class _ProfileSetupPageState extends State<ProfileSetupPage> {
       ),
     );
   }
+
+  Widget _buildAvatar() {
+    return GestureDetector(
+      onTap: _changeAvatar,
+      child: SizedBox(
+        width: 124.w,
+        height: 124.w,
+        child: Stack(
+          clipBehavior: Clip.none,
+          alignment: Alignment.center,
+          children: [
+            // 白色虚线圆环
+            CustomPaint(
+              size: Size(124.w, 124.w),
+              painter: _DashedCirclePainter(
+                color: Colors.white.withValues(alpha: 0.9),
+                strokeWidth: 1.5.w,
+              ),
+            ),
+            // 头像
+            ClipOval(
+              child: _avatarPath != null
+                  ? Image.file(
+                      File(_avatarPath!),
+                      width: 96.w,
+                      height: 96.w,
+                      fit: BoxFit.cover,
+                    )
+                  : NetImage(
+                      url: MineData.user.avatar,
+                      width: 96.w,
+                      height: 96.w,
+                      borderRadius: 48.w,
+                    ),
+            ),
+            // 荧光绿相机角标
+            Positioned(
+              right: 0,
+              bottom: 6.w,
+              child: Container(
+                width: 40.w,
+                height: 40.w,
+                decoration: const BoxDecoration(
+                  color: Constants.LIME,
+                  shape: BoxShape.circle,
+                ),
+                child: _uploadingAvatar
+                    ? Padding(
+                        padding: EdgeInsets.all(10.w),
+                        child: const CircularProgressIndicator(
+                            strokeWidth: 1.5),
+                      )
+                    : Icon(
+                        RemixIcons.camera_fill,
+                        size: 20.w,
+                        color: Constants.INK,
+                      ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// 白色虚线圆环
+class _DashedCirclePainter extends CustomPainter {
+  static const double dashWidth = 5;
+  static const double dashGap = 4;
+
+  final Color color;
+  final double strokeWidth;
+
+  _DashedCirclePainter({
+    required this.color,
+    required this.strokeWidth,
+  });
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final center = size.center(Offset.zero);
+    final radius = size.shortestSide / 2;
+    final paint = Paint()
+      ..color = color
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = strokeWidth
+      ..strokeCap = StrokeCap.round;
+
+    final circumference = 2 * 3.14159265 * radius;
+    final count = circumference / (dashWidth + dashGap);
+    final sweep = (dashWidth / circumference) * 2 * 3.14159265;
+    final step = 2 * 3.14159265 / count;
+    for (var i = 0; i < count; i++) {
+      canvas.drawArc(
+        Rect.fromCircle(center: center, radius: radius),
+        i * step,
+        sweep,
+        false,
+        paint,
+      );
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant _DashedCirclePainter oldDelegate) =>
+      oldDelegate.color != color || oldDelegate.strokeWidth != strokeWidth;
 }

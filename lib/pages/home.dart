@@ -12,6 +12,7 @@ import 'package:FishMark/pages/upload/publish_sheet.dart';
 import 'package:FishMark/provider/tab_provider.dart';
 
 /// @desc 主框架：底部导航（首页/探索/上传/装备/我的）
+/// 对照「首页方案4」：黑色悬浮胶囊 tab 条（无文字），中央鱼 logo 绿钮凸出
 class HomePage extends StatefulWidget {
   final int tabIndex;
   const HomePage({super.key, this.tabIndex = 0});
@@ -61,120 +62,148 @@ class _HomePageState extends State<HomePage> {
 
   @override
   Widget build(BuildContext context) {
-    return Consumer<TabProvider>(builder: (context, tabProvider, _) {
-      return Scaffold(
-        body: PageView(
-          controller: pageController,
-          physics: const NeverScrollableScrollPhysics(),
-          children: _bodys,
-          onPageChanged: (index) {
-            Provider.of<TabProvider>(context, listen: false)
-                .updateTabIndex(index);
-          },
-        ),
-        bottomNavigationBar: Container(
-          decoration: BoxDecoration(
-            color: Colors.white,
-            border: Border(
-              top: BorderSide(color: Constants.BORDER, width: 0.5.w),
-            ),
-          ),
-          child: SafeArea(
-            top: false,
-            child: SizedBox(
-              height: 56.w,
-              child: Row(
-                children: [
-                  _buildTabItem(
-                    index: 0,
-                    icon: RemixIcons.home_5_fill,
-                    label: '首页',
-                    isActive: tabProvider.tabIndex == 0,
-                  ),
-                  _buildTabItem(
-                    index: 1,
-                    icon: RemixIcons.compass_3_line,
-                    label: '探索',
-                    isActive: tabProvider.tabIndex == 1,
-                  ),
-                  _buildPublishItem(),
-                  _buildTabItem(
-                    index: 2,
-                    icon: RemixIcons.briefcase_4_line,
-                    label: '装备',
-                    isActive: tabProvider.tabIndex == 2,
-                  ),
-                  _buildTabItem(
-                    index: 3,
-                    icon: RemixIcons.user_3_line,
-                    label: '我的',
-                    isActive: tabProvider.tabIndex == 3,
-                  ),
-                ],
+    return Consumer<TabProvider>(
+      builder: (context, tabProvider, _) {
+        final bottomPad = MediaQuery.of(context).padding.bottom;
+        return Scaffold(
+          body: Stack(
+            children: [
+              Positioned.fill(
+                child: PageView(
+                  controller: pageController,
+                  physics: const NeverScrollableScrollPhysics(),
+                  children: _bodys,
+                  onPageChanged: (index) {
+                    Provider.of<TabProvider>(
+                      context,
+                      listen: false,
+                    ).updateTabIndex(index);
+                  },
+                ),
               ),
-            ),
+              // 悬浮黑色胶囊 tab 条（距底 8，左右 18，高 52，全圆）
+              // 探索页详情模式（isHide=true）时隐藏，避免遮住「打卡记录」按钮；
+              // 切到其他 tab 时兜底恢复显示
+              if (!tabProvider.isHide || tabProvider.tabIndex != 1)
+                Positioned(
+                  left: 18.w,
+                  right: 18.w,
+                  bottom: bottomPad + 2.w,
+                  child: Container(
+                    height: 48.w,
+                    decoration: BoxDecoration(
+                      color: Colors.black,
+                      borderRadius: BorderRadius.circular(26.r),
+                      boxShadow: [
+                        BoxShadow(
+                          color: Colors.black.withValues(alpha: 0.3),
+                          blurRadius: 16.w,
+                          offset: Offset(0, 4.w),
+                        ),
+                      ],
+                    ),
+                    child: Row(
+                      children: [
+                        _buildTabItem(
+                          index: 0,
+                          asset: 'assets/icons/tab_home.png',
+                          active_asset: 'assets/icons/tab_home_active.png',
+                          isActive: tabProvider.tabIndex == 0,
+                        ),
+                        _buildTabItem(
+                          index: 1,
+                          asset: 'assets/icons/tab_flag.png',
+                          active_asset: 'assets/icons/tab_flag_active.png',
+                          isActive: tabProvider.tabIndex == 1,
+                        ),
+                        _buildPublishItem(),
+                        _buildTabItem(
+                          index: 2,
+                          asset: 'assets/icons/tab_case.png',
+                          active_asset: 'assets/icons/tab_case_active.png',
+                          isActive: tabProvider.tabIndex == 2,
+                        ),
+                        _buildTabItem(
+                          index: 3,
+                          asset: 'assets/icons/tab_user.png',
+                          active_asset: 'assets/icons/tab_user_active.png',
+                          isActive: tabProvider.tabIndex == 3,
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+            ],
           ),
-        ),
-      );
-    });
+        );
+      },
+    );
   }
 
   Widget _buildTabItem({
     required int index,
-    required IconData icon,
-    required String label,
+    required String asset,
+    required String active_asset,
     required bool isActive,
   }) {
     return Expanded(
       child: InkWell(
         onTap: () => onTabTap(index),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Icon(
-              icon,
-              size: 24.w,
-              color: isActive ? Constants.INK : const Color(0xFFB3B3B3),
-            ),
-            SizedBox(height: 2.w),
-            Text(
-              label,
-              style: TextStyle(
-                fontSize: 10.sp,
-                color: isActive ? Constants.INK : const Color(0xFFB3B3B3),
-                fontWeight: isActive ? FontWeight.w600 : FontWeight.w400,
+        child: Center(
+          child: Opacity(
+            opacity: isActive ? 1 : 0.9,
+            child: Image.asset(
+              isActive ? active_asset : asset,
+              width: 24.w,
+              height: 24.w,
+              fit: BoxFit.contain,
+              errorBuilder: (_, _, _) => Icon(
+                RemixIcons.circle_line,
+                size: 22.w,
+                color: isActive ? Constants.LIME : Colors.white,
               ),
             ),
-          ],
+          ),
         ),
       ),
     );
   }
 
-  /// 中间上传按钮（荧光绿圆形 + 黑色加号，向上突出于导航栏）
+  /// 中间上传按钮：鱼形+上传箭头绿圆钮（蓝湖高清导出 publish_fish_lg，自带黑环），
+  /// 凸出胶囊顶部和底部（对照设计稿：顶部凸出多、底部略凸出）
   Widget _buildPublishItem() {
     return Expanded(
-      child: Center(
+      // Row 的纵向约束会把子钳在胶囊高 48 内，OverflowBox 解除限制让钮上下突出
+      child: OverflowBox(
+        minHeight: 80.w,
+        maxHeight: 80.w,
+        alignment: Alignment.center,
         child: GestureDetector(
           onTap: onPublishTap,
-          child: Transform.translate(
-            offset: Offset(0, -14.w),
-            child: Container(
-              width: 52.w,
-              height: 52.w,
-              decoration: BoxDecoration(
+          child: Image.asset(
+            'assets/images/tab_publish.png',
+            width: 56.w,
+            height: 56.w,
+            fit: BoxFit.cover,
+            errorBuilder: (_, _, _) => Container(
+              width: 56.w,
+              height: 56.w,
+              decoration: const BoxDecoration(
                 shape: BoxShape.circle,
                 color: Constants.LIME,
-                border: Border.all(color: Colors.white, width: 3.w),
                 boxShadow: [
                   BoxShadow(
-                    color: Constants.LIME.withValues(alpha: 0.45),
-                    blurRadius: 14.w,
-                    offset: Offset(0, 5.w),
+                    color: Color(0x66C7FF3F),
+                    blurRadius: 16,
+                    offset: Offset(0, 4),
                   ),
                 ],
               ),
-              child: Icon(RemixIcons.add_line, size: 26.w, color: Constants.INK),
+              child: Icon(
+                RemixIcons.add_line,
+                size: 26.w,
+                color: Constants.INK,
+              ),
             ),
           ),
         ),

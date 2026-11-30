@@ -180,7 +180,7 @@ class _CatchCapturePageState extends State<CatchCapturePage> {
             ),
             // 取景框四角
             const Align(
-              alignment: Alignment(0, -0.42),
+              alignment: Alignment(0, -0.16),
               child: ViewfinderCorners(),
             ),
           ],
@@ -210,7 +210,7 @@ class _CircleAction extends StatelessWidget {
         width: 36.w,
         height: 36.w,
         decoration: BoxDecoration(
-          color: Colors.black.withValues(alpha: 0.45),
+          color: Colors.white.withValues(alpha: 0.25),
           shape: BoxShape.circle,
         ),
         child: Icon(icon, size: 20.w, color: iconColor),
@@ -236,7 +236,7 @@ class _ZoomPill extends StatelessWidget {
     return Container(
       padding: EdgeInsets.all(4.w),
       decoration: BoxDecoration(
-        color: const Color(0xFF1B1B1B),
+        color: Colors.black.withValues(alpha: 0.55),
         borderRadius: BorderRadius.circular(999),
       ),
       child: Row(

@@ -1,3 +1,4 @@
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -6,7 +7,7 @@ import 'package:remixicon/remixicon.dart';
 import 'package:FishMark/config/constants.dart';
 import 'package:FishMark/config/global.dart';
 
-/// @desc 5.3.4 通知设置（设计稿暂缺，简洁样式 mock）
+/// @desc 5.3.5 通知设置
 class NotificationSettingsPage extends StatefulWidget {
   const NotificationSettingsPage({super.key});
 
@@ -16,27 +17,27 @@ class NotificationSettingsPage extends StatefulWidget {
 }
 
 class _NotificationSettingsPageState extends State<NotificationSettingsPage> {
-  // 开关状态（mock）
+  // 开关状态（mock，与设计稿一致：系统消息关 / 活动消息开）
   final Map<String, bool> _switches = {
-    'catch': true, // 渔获记录提醒
-    'interact': true, // 点赞与评论
-    'follow': false, // 新粉丝关注
-    'official': true, // 官方公告与活动
-    'dnd': false, // 夜间免打扰
+    'system': false, // 系统消息
+    'activity': true, // 活动消息
   };
 
   String _title(String key) {
     switch (key) {
-      case 'catch':
-        return Global.t('渔获记录提醒', 'Catch record alerts');
-      case 'interact':
-        return Global.t('点赞与评论', 'Likes & comments');
-      case 'follow':
-        return Global.t('新粉丝关注', 'New followers');
-      case 'official':
-        return Global.t('官方公告与活动', 'Announcements & events');
+      case 'system':
+        return Global.t('系统消息', 'System messages');
       default:
-        return Global.t('夜间免打扰（22:00 - 8:00）', 'Do not disturb (22:00 - 8:00)');
+        return Global.t('活动消息', 'Activity messages');
+    }
+  }
+
+  String _subtitle(String key) {
+    switch (key) {
+      case 'system':
+        return Global.t('平台公告、评论点赞等系统通知', 'Announcements, likes and comments');
+      default:
+        return Global.t('平台活动提醒通知', 'Event reminder notifications');
     }
   }
 
@@ -63,7 +64,7 @@ class _NotificationSettingsPageState extends State<NotificationSettingsPage> {
                       _buildSwitchRow(key),
                       if (index != _switches.length - 1)
                         Container(
-                          margin: EdgeInsets.only(left: 14.w),
+                          margin: EdgeInsets.symmetric(horizontal: 16.w),
                           height: 0.5.w,
                           color: const Color(0xFFEFEFEF),
                         ),
@@ -78,13 +79,13 @@ class _NotificationSettingsPageState extends State<NotificationSettingsPage> {
     );
   }
 
-  // 顶部导航
+  // 顶部导航（底色与页面一致）
   PreferredSizeWidget _buildAppBar(BuildContext context) {
     final double statusBar = MediaQuery.of(context).padding.top;
     return PreferredSize(
       preferredSize: Size.fromHeight(statusBar + 44.w),
       child: Container(
-        color: Colors.white,
+        color: Constants.INPUT_BG,
         child: SafeArea(
           bottom: false,
           child: SizedBox(
@@ -116,28 +117,40 @@ class _NotificationSettingsPageState extends State<NotificationSettingsPage> {
     );
   }
 
-  // 开关行
+  // 开关行：标题 + 副标题 + iOS 风格开关（开启为荧光绿）
   Widget _buildSwitchRow(String key) {
     return InkWell(
       onTap: () => setState(() => _switches[key] = !_switches[key]!),
       child: Container(
-        height: 52.w,
-        padding: EdgeInsets.symmetric(horizontal: 14.w),
+        padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 18.w),
         child: Row(
           children: [
             Expanded(
-              child: Text(
-                _title(key),
-                style: TextStyle(
-                  fontSize: 15.sp,
-                  fontWeight: FontWeight.w500,
-                  color: Constants.INK,
-                ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    _title(key),
+                    style: TextStyle(
+                      fontSize: 16.sp,
+                      fontWeight: FontWeight.w600,
+                      color: Constants.INK,
+                    ),
+                  ),
+                  SizedBox(height: 6.w),
+                  Text(
+                    _subtitle(key),
+                    style: TextStyle(
+                      fontSize: 13.sp,
+                      color: Constants.GRAY_LIGHT,
+                    ),
+                  ),
+                ],
               ),
             ),
-            Switch(
+            SizedBox(width: 12.w),
+            CupertinoSwitch(
               value: _switches[key]!,
-              activeThumbColor: Constants.INK,
               activeTrackColor: Constants.LIME,
               onChanged: (value) => setState(() => _switches[key] = value),
             ),

@@ -6,9 +6,10 @@ import 'package:remixicon/remixicon.dart';
 
 import 'package:FishMark/config/global.dart';
 import 'package:FishMark/mock/mine_data.dart';
+import 'package:FishMark/widgets/net_image.dart';
 import 'package:FishMark/widgets/ui_kit.dart';
 
-/// @desc 6.1 订阅系统 - 会员中心
+/// @desc 6.1 订阅系统 - 会员中心（深蓝底 + 用户条 + 月/年切换 + 三档套餐卡 + 权益对比表 + 金色开通按钮）
 class SubscriptionPage extends StatefulWidget {
   const SubscriptionPage({super.key});
 
@@ -19,19 +20,29 @@ class SubscriptionPage extends StatefulWidget {
 class _SubscriptionPageState extends State<SubscriptionPage> {
   static const Color _gold = Color(0xFFE8B34B);
   static const Color _goldLight = Color(0xFFF0C060);
-  static const Color _navy = Color(0xFF0F1829);
-  static const Color _cardNavy = Color(0xFF131E30);
+  static const Color _navy = Color(0xFF0E1B2E);
+  static const Color _panel = Color(0xFF16233A);
+  static const Color _panelLine = Color(0xFF24334E);
 
-  final PageController _planController =
-      PageController(viewportFraction: 0.85, initialPage: 1);
+  /// 套餐档位（对照设计稿：FREE / PRO / MASTER）
+  static const _planEn = ['FREE', 'PRO', 'MASTER'];
+  static const _planPrices = ['0', '9.9', '29'];
+
+  /// 默认选中 PRO（专业版），与设计稿一致
   int _planIndex = 1;
   int _billingIndex = 0;
 
-  @override
-  void dispose() {
-    _planController.dispose();
-    super.dispose();
-  }
+  /// 权益对比表（对照设计稿 8 行）
+  static const _benefitRows = <List<String>>[
+    ['基础记录', '有限', '无限', '无限'],
+    ['AI 识鱼功能', '--', '✓', '✓'],
+    ['渔获记录', '有限', '无限', '无限'],
+    ['私密钓点', '--', '✓', '✓'],
+    ['AI 识鱼额度', '--', '更多', '更多'],
+    ['专属活动', '--', '✓', '✓'],
+    ['高阶荣誉', '--', '✓', '✓'],
+    ['高级战报模板', '--', '✓', '✓'],
+  ];
 
   @override
   Widget build(BuildContext context) {
@@ -41,23 +52,64 @@ class _SubscriptionPageState extends State<SubscriptionPage> {
         backgroundColor: _navy,
         body: Stack(
           children: [
-            // 顶部暖金色光晕
+            // 整页水面照片背景（对照设计稿深蓝海面氛围）
+            Positioned.fill(
+              child: Image.asset(
+                'assets/images/water_bg.png',
+                fit: BoxFit.cover,
+                errorBuilder: (_, _, _) => const SizedBox(),
+              ),
+            ),
             Positioned.fill(
               child: DecoratedBox(
                 decoration: BoxDecoration(
                   gradient: LinearGradient(
-                    begin: Alignment.topLeft,
-                    end: const Alignment(0.2, 0.55),
-                    colors: [const Color(0xFF3D2F14), _navy],
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    colors: [
+                      Colors.black.withValues(alpha: 0.30),
+                      _navy.withValues(alpha: 0.92),
+                      _navy,
+                    ],
+                    stops: const [0, 0.35, 0.65],
                   ),
                 ),
               ),
             ),
-            // 右下角大 V 水印
+            // 头部跃鱼装饰照片（右上角贴边，宽 140 不进入居中标题区域）
             Positioned(
-              right: -30.w,
-              bottom: 130.w,
-              child: _watermarkV(),
+              top: MediaQuery.of(context).padding.top,
+              right: 0,
+              width: 140.w,
+              height: 120.w,
+              child: IgnorePointer(
+                child: Image.asset(
+                  'assets/images/sub_fish_deco.png',
+                  width: 140.w,
+                  fit: BoxFit.contain,
+                  alignment: Alignment.centerRight,
+                  // 装饰图未就位时保留原网络图兜底
+                  errorBuilder: (_, _, _) => Container(
+                    width: 140.w,
+                    height: 120.w,
+                    foregroundDecoration: BoxDecoration(
+                      gradient: LinearGradient(
+                        begin: Alignment.centerLeft,
+                        end: Alignment.centerRight,
+                        colors: [_navy, _navy.withValues(alpha: 0.0)],
+                        stops: const [0.05, 0.55],
+                      ),
+                    ),
+                    child: Opacity(
+                      opacity: 0.9,
+                      child: NetImage(
+                        url: 'https://picsum.photos/seed/luji-vip-fish/380/260',
+                        fit: BoxFit.cover,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
             ),
             // 内容
             SafeArea(
@@ -69,14 +121,15 @@ class _SubscriptionPageState extends State<SubscriptionPage> {
                     child: SingleChildScrollView(
                       padding: EdgeInsets.only(bottom: 24.w),
                       child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          _buildPlanCarousel(),
+                          _buildUserInfo(),
+                          SizedBox(height: 18.w),
+                          _buildBillingSegment(),
+                          SizedBox(height: 40.w),
+                          _buildPlanCards(),
                           SizedBox(height: 28.w),
-                          _buildBillingCards(),
-                          SizedBox(height: 44.w),
-                          _buildSectionHeader(),
-                          SizedBox(height: 26.w),
-                          _buildBenefits(),
+                          _buildBenefitTable(),
                         ],
                       ),
                     ),
@@ -98,14 +151,17 @@ class _SubscriptionPageState extends State<SubscriptionPage> {
     );
   }
 
-  // ===== 顶部导航：左返回 / 中标题 / 右恢复购买（Row 布局，互不遮盖）=====
+  // ===== 顶部导航：左返回 / 中标题 / 右恢复购买 =====
   Widget _buildNavBar(BuildContext context) {
     return SizedBox(
       height: 56.w,
       child: Row(
         children: [
           SizedBox(width: 12.w),
-          CircleBackButton(onTap: () => Navigator.of(context).maybePop()),
+          CircleBackButton(
+            background: Colors.white.withValues(alpha: 0.14),
+            onTap: () => Navigator.of(context).maybePop(),
+          ),
           Expanded(
             child: Center(
               child: Text(
@@ -122,16 +178,16 @@ class _SubscriptionPageState extends State<SubscriptionPage> {
             onTap: () => Fluttertoast.showToast(
                 msg: Global.t('已发起恢复购买（演示）', 'Restore initiated (demo)')),
             child: Container(
-              padding: EdgeInsets.symmetric(horizontal: 13.w, vertical: 6.w),
+              padding: EdgeInsets.symmetric(horizontal: 13.w, vertical: 7.w),
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(15.r),
-                border: Border.all(color: Colors.white24),
+                color: Colors.white.withValues(alpha: 0.10),
               ),
               child: Text(
                 Global.t('恢复购买', 'Restore'),
                 style: TextStyle(
                   fontSize: 12.sp,
-                  color: Colors.white.withValues(alpha: 0.75),
+                  color: Colors.white.withValues(alpha: 0.85),
                 ),
               ),
             ),
@@ -142,300 +198,355 @@ class _SubscriptionPageState extends State<SubscriptionPage> {
     );
   }
 
-  // ===== 套餐轮播 =====
-  Widget _buildPlanCarousel() {
-    return SizedBox(
-      height: 116.w,
-      child: PageView.builder(
-        controller: _planController,
-        itemCount: MineData.vipPlans.length,
-        onPageChanged: (index) => setState(() => _planIndex = index),
-        itemBuilder: (_, index) => _buildPlanCard(index),
-      ),
-    );
-  }
-
-  // 套餐卡
-  Widget _buildPlanCard(int index) {
-    final plan = MineData.vipPlans[index];
-    final bool active = index == _planIndex;
-
-    BoxDecoration decoration;
-    Color titleColor;
-    Color descColor;
-    switch (index) {
-      case 1: // Pro 专业版：金色
-        decoration = BoxDecoration(
-          gradient: const LinearGradient(
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-            colors: [Color(0xFFFEE5A6), Color(0xFFFFC96B)],
-          ),
-          borderRadius: BorderRadius.circular(20.r),
-        );
-        titleColor = const Color(0xFF241A06);
-        descColor = const Color(0xFF6B5A33);
-        break;
-      case 2: // Master 大师版：深蓝金边
-        decoration = BoxDecoration(
-          color: const Color(0xFF17233A),
-          borderRadius: BorderRadius.circular(20.r),
-          border: Border.all(color: const Color(0xFF8A6B2C), width: 1.2.w),
-        );
-        titleColor = Colors.white;
-        descColor = const Color(0xFF8A94A8);
-        break;
-      default: // 体验版：灰蓝
-        decoration = BoxDecoration(
-          gradient: const LinearGradient(
-            colors: [Color(0xFF9AA6B8), Color(0xFF6E7A8C)],
-          ),
-          borderRadius: BorderRadius.circular(20.r),
-        );
-        titleColor = const Color(0xFF141A26);
-        descColor = const Color(0xFF3C4658);
-        break;
-    }
-
-    return AnimatedScale(
-      scale: active ? 1.0 : 0.92,
-      duration: const Duration(milliseconds: 200),
-      child: GestureDetector(
-        onTap: () => _planController.animateToPage(
-          index,
-          duration: const Duration(milliseconds: 240),
-          curve: Curves.easeOut,
-        ),
-        child: Container(
-          margin: EdgeInsets.symmetric(horizontal: 6.w, vertical: 6.w),
-          padding: EdgeInsets.fromLTRB(20.w, 18.w, 20.w, 18.w),
-          decoration: decoration,
-          child: Stack(
-            children: [
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    plan.name,
-                    style: TextStyle(
-                      fontSize: 19.sp,
-                      fontWeight: FontWeight.w800,
-                      color: titleColor,
-                    ),
-                  ),
-                  SizedBox(height: 8.w),
-                  Text(
-                    plan.desc,
-                    style: TextStyle(fontSize: 12.5.sp, color: descColor),
-                  ),
-                ],
-              ),
-              // 金色 V 徽章
-              Positioned(
-                right: index == 1 ? 24.w : 6.w,
-                top: 0,
-                bottom: 0,
-                child: Center(
-                  child: _vBadge(size: index == 1 ? 62.w : 34.w),
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-
-  // 金色 V 徽章
-  Widget _vBadge({required double size}) {
-    return Transform.rotate(
-      angle: -0.18,
-      child: Container(
-        width: size,
-        height: size,
-        decoration: BoxDecoration(
-          gradient: const LinearGradient(
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-            colors: [Color(0xFFF6D488), Color(0xFFC9962A)],
-          ),
-          borderRadius: BorderRadius.circular(size * 0.24),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withValues(alpha: 0.25),
-              blurRadius: 10.w,
-              offset: Offset(0, 4.w),
-            ),
-          ],
-        ),
-        alignment: Alignment.center,
-        child: Text(
-          'V',
-          style: TextStyle(
-            fontSize: size * 0.5,
-            fontWeight: FontWeight.w900,
-            color: const Color(0xFF7A5A14),
-          ),
-        ),
-      ),
-    );
-  }
-
-  // ===== 计费周期 =====
-  Widget _buildBillingCards() {
+  // ===== 用户信息条：头像 + 昵称 + 有效期 =====
+  Widget _buildUserInfo() {
     return Padding(
       padding: EdgeInsets.symmetric(horizontal: 20.w),
       child: Row(
-        children: List.generate(MineData.vipBillings.length, (index) {
-          final billing = MineData.vipBillings[index];
-          final selected = index == _billingIndex;
-          return Expanded(
-            child: GestureDetector(
-              onTap: () => setState(() => _billingIndex = index),
-              child: Container(
-                height: 92.w,
-                margin: EdgeInsets.only(left: index == 0 ? 0 : 14.w),
-                decoration: BoxDecoration(
-                  gradient: const LinearGradient(
-                    begin: Alignment.topCenter,
-                    end: Alignment.bottomCenter,
-                    colors: [Color(0xFF1B2740), _cardNavy],
-                  ),
-                  borderRadius: BorderRadius.circular(16.r),
-                  border: Border.all(
-                    color: selected ? _gold : Colors.white10,
-                    width: selected ? 1.4.w : 1.w,
-                  ),
-                ),
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Text(
-                      billing.name,
-                      style: TextStyle(
-                        fontSize: 14.sp,
-                        fontWeight: FontWeight.w600,
-                        color: Colors.white,
-                      ),
-                    ),
-                    SizedBox(height: 10.w),
-                    ShaderMask(
-                      shaderCallback: (bounds) => const LinearGradient(
-                        colors: [Color(0xFFFFE3A0), Color(0xFFE8A94B)],
-                      ).createShader(bounds),
-                      child: Text.rich(
-                        TextSpan(
-                          children: [
-                            TextSpan(
-                              text: billing.price,
-                              style: TextStyle(
-                                fontSize: 23.sp,
-                                fontWeight: FontWeight.w800,
-                                color: Colors.white,
-                              ),
-                            ),
-                            TextSpan(
-                              text: billing.unit,
-                              style: TextStyle(
-                                fontSize: 12.sp,
-                                fontWeight: FontWeight.w600,
-                                color: Colors.white,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          );
-        }),
-      ),
-    );
-  }
-
-  // ===== 权益标题（两侧金线箭头）=====
-  Widget _buildSectionHeader() {
-    Widget sideLine(bool left) => Expanded(
-          child: Container(
-            height: 1.2.w,
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                colors: left
-                    ? [Colors.transparent, _gold.withValues(alpha: 0.7)]
-                    : [_gold.withValues(alpha: 0.7), Colors.transparent],
-              ),
-            ),
-          ),
-        );
-    return Padding(
-      padding: EdgeInsets.symmetric(horizontal: 32.w),
-      child: Row(
         children: [
-          sideLine(true),
-          SizedBox(width: 10.w),
-          Icon(RemixIcons.arrow_right_fill, size: 12.w, color: _goldLight),
-          SizedBox(width: 10.w),
-          Text(
-            'Master 大师版权益',
-            style: TextStyle(
-              fontSize: 17.sp,
-              fontWeight: FontWeight.w800,
-              color: _goldLight,
+          NetAvatar(url: MineData.user.avatar, size: 46),
+          SizedBox(width: 12.w),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  MineData.user.name,
+                  style: TextStyle(
+                    fontSize: 16.sp,
+                    fontWeight: FontWeight.w700,
+                    color: Colors.white,
+                  ),
+                ),
+                SizedBox(height: 5.w),
+                Text(
+                  '有效期至 2025年12月28日',
+                  style: TextStyle(
+                    fontSize: 11.sp,
+                    color: Colors.white.withValues(alpha: 0.55),
+                  ),
+                ),
+              ],
             ),
           ),
-          SizedBox(width: 10.w),
-          Icon(RemixIcons.arrow_left_fill, size: 12.w, color: _goldLight),
-          SizedBox(width: 10.w),
-          sideLine(false),
         ],
       ),
     );
   }
 
-  // ===== 权益宫格 =====
-  Widget _buildBenefits() {
+  // ===== 月度 / 年度 分段切换 =====
+  Widget _buildBillingSegment() {
     return Padding(
       padding: EdgeInsets.symmetric(horizontal: 20.w),
-      child: GridView.count(
-        crossAxisCount: 4,
-        shrinkWrap: true,
-        physics: const NeverScrollableScrollPhysics(),
-        childAspectRatio: 0.82,
-        children: MineData.vipBenefits.map((benefit) {
-          return Column(
-            mainAxisAlignment: MainAxisAlignment.start,
-            children: [
-              Container(
-                width: 56.w,
-                height: 56.w,
-                decoration: BoxDecoration(
-                  gradient: const LinearGradient(
-                    begin: Alignment.topCenter,
-                    end: Alignment.bottomCenter,
-                    colors: [Color(0xFF1C2740), Color(0xFF0E1626)],
+      child: Container(
+        height: 46.w,
+        padding: EdgeInsets.all(4.w),
+        decoration: BoxDecoration(
+          color: _panel,
+          borderRadius: BorderRadius.circular(23.r),
+          border: Border.all(color: _panelLine),
+        ),
+        child: Row(
+          children: [
+            for (int i = 0; i < MineData.vipBillings.length; i++)
+              Expanded(
+                child: GestureDetector(
+                  onTap: () => setState(() => _billingIndex = i),
+                  child: Container(
+                    alignment: Alignment.center,
+                    decoration: BoxDecoration(
+                      color: _billingIndex == i
+                          ? Colors.white
+                          : Colors.transparent,
+                      borderRadius: BorderRadius.circular(19.r),
+                    ),
+                    child: Text(
+                      MineData.vipBillings[i].name,
+                      style: TextStyle(
+                        fontSize: 13.sp,
+                        fontWeight: FontWeight.w600,
+                        color: _billingIndex == i
+                            ? const Color(0xFF101010)
+                            : const Color(0xFF8A94A8),
+                      ),
+                    ),
                   ),
-                  shape: BoxShape.circle,
-                  border: Border.all(color: const Color(0xFF263450)),
-                ),
-                child: Icon(RemixIcons.map_pin_2_fill,
-                    size: 24.w, color: _gold),
-              ),
-              SizedBox(height: 9.w),
-              Text(
-                benefit.label,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: TextStyle(
-                  fontSize: 12.sp,
-                  color: const Color(0xFFE8ECF4),
                 ),
               ),
-            ],
-          );
-        }).toList(),
+          ],
+        ),
+      ),
+    );
+  }
+
+  // ===== 三档套餐卡：FREE / PRO / MASTER（金属徽章图悬浮卡顶）=====
+  static const _emblemAssets = [
+    'assets/images/badge_shield_blue.png',
+    'assets/images/badge_shield_gold.png',
+    'assets/images/badge_hex_gold.png',
+  ];
+
+  Widget _buildPlanCards() {
+    return Padding(
+      padding: EdgeInsets.symmetric(horizontal: 20.w),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          for (int i = 0; i < MineData.vipPlans.length; i++) ...[
+            if (i > 0) SizedBox(width: 10.w),
+            Expanded(child: _buildPlanCard(i)),
+          ],
+        ],
+      ),
+    );
+  }
+
+  Widget _buildPlanCard(int index) {
+    final active = index == _planIndex;
+
+    BoxDecoration cardDecoration;
+    Color enColor;
+    Color cnColor;
+    Color priceColor;
+    Color unitColor;
+    switch (index) {
+      case 1: // PRO：金色渐变
+        cardDecoration = BoxDecoration(
+          gradient: const LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: [Color(0xFFF6D488), Color(0xFFD9A32F)],
+          ),
+          borderRadius: BorderRadius.circular(14.r),
+          border: Border.all(
+            color: active ? const Color(0xFFFFE9B8) : Colors.transparent,
+            width: 1.5.w,
+          ),
+          boxShadow: active
+              ? [
+                  BoxShadow(
+                    color: _gold.withValues(alpha: 0.4),
+                    blurRadius: 16.w,
+                    offset: Offset(0, 6.w),
+                  ),
+                ]
+              : null,
+        );
+        enColor = const Color(0xFF5A400D);
+        cnColor = const Color(0xFF7A5A14);
+        priceColor = const Color(0xFF3D2B05);
+        unitColor = const Color(0xFF8A6B2C);
+        break;
+      case 2: // MASTER：铜金渐变（对照设计稿）
+        cardDecoration = BoxDecoration(
+          gradient: const LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: [Color(0xFFDDBA6E), Color(0xFFA87E2B)],
+          ),
+          borderRadius: BorderRadius.circular(14.r),
+          border: Border.all(
+            color: active ? const Color(0xFFFFE9B8) : Colors.transparent,
+            width: 1.5.w,
+          ),
+        );
+        enColor = const Color(0xFF3D2B05);
+        cnColor = Colors.white.withValues(alpha: 0.85);
+        priceColor = Colors.white;
+        unitColor = Colors.white.withValues(alpha: 0.75);
+        break;
+      default: // FREE：蓝银
+        cardDecoration = BoxDecoration(
+          gradient: const LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: [Color(0xFFAEBBD0), Color(0xFF7C8AA3)],
+          ),
+          borderRadius: BorderRadius.circular(14.r),
+          border: Border.all(
+            color: active ? Colors.white : Colors.transparent,
+            width: 1.5.w,
+          ),
+        );
+        enColor = const Color(0xFF1D2635);
+        cnColor = const Color(0xFF3C4658);
+        priceColor = const Color(0xFF141A26);
+        unitColor = const Color(0xFF3C4658);
+        break;
+    }
+
+    return GestureDetector(
+      onTap: () => setState(() => _planIndex = index),
+      child: Column(
+        children: [
+          // 金属徽章图（悬浮卡片顶部，对照设计稿）
+          Image.asset(
+            _emblemAssets[index],
+            width: 52.w,
+            height: 52.w,
+            fit: BoxFit.contain,
+            errorBuilder: (_, _, _) => SizedBox(height: 40.w),
+          ),
+          SizedBox(height: 8.w),
+          Container(
+            height: 118.w,
+            padding: EdgeInsets.symmetric(horizontal: 10.w),
+            decoration: cardDecoration,
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Text(
+                  _planEn[index],
+                  style: TextStyle(
+                    fontSize: 17.sp,
+                    fontWeight: FontWeight.w900,
+                    fontStyle: FontStyle.italic,
+                    letterSpacing: 0.5,
+                    color: enColor,
+                  ),
+                ),
+                SizedBox(height: 2.w),
+                Text(
+                  MineData.vipPlans[index].name,
+                  style: TextStyle(fontSize: 11.sp, color: cnColor),
+                ),
+                SizedBox(height: 14.w),
+                Text.rich(
+                  TextSpan(
+                    children: [
+                      TextSpan(
+                        text: _planPrices[index],
+                        style: TextStyle(
+                          fontSize: 22.sp,
+                          fontWeight: FontWeight.w900,
+                          color: priceColor,
+                        ),
+                      ),
+                      TextSpan(
+                        text: ' /月',
+                        style: TextStyle(
+                          fontSize: 11.sp,
+                          fontWeight: FontWeight.w600,
+                          color: unitColor,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  // ===== 权益对比表 =====
+  Widget _buildBenefitTable() {
+    Widget headerCell(String text, Color color, {int flex = 1}) => Expanded(
+          flex: flex,
+          child: Text(
+            text,
+            textAlign: TextAlign.center,
+            style: TextStyle(
+              fontSize: 12.sp,
+              fontWeight: FontWeight.w700,
+              color: color,
+            ),
+          ),
+        );
+
+    return Padding(
+      padding: EdgeInsets.symmetric(horizontal: 20.w),
+      child: Container(
+        decoration: BoxDecoration(
+          color: _panel,
+          borderRadius: BorderRadius.circular(14.r),
+          border: Border.all(color: _panelLine),
+        ),
+        clipBehavior: Clip.antiAlias,
+        child: Column(
+          children: [
+            // 表头
+            Container(
+              height: 44.w,
+              color: const Color(0xFF101B30),
+              padding: EdgeInsets.symmetric(horizontal: 16.w),
+              child: Row(
+                children: [
+                  headerCell('权益对比', Colors.white, flex: 2),
+                  headerCell('体验版', const Color(0xFF8A94A8)),
+                  headerCell('专业版', _goldLight),
+                  headerCell('大师版', _goldLight),
+                ],
+              ),
+            ),
+            // 数据行
+            for (int r = 0; r < _benefitRows.length; r++)
+              Container(
+                decoration: BoxDecoration(
+                  color: r.isOdd
+                      ? Colors.white.withValues(alpha: 0.02)
+                      : Colors.transparent,
+                  border: Border(
+                    top: BorderSide(color: _panelLine, width: 0.5.w),
+                  ),
+                ),
+                padding: EdgeInsets.symmetric(horizontal: 16.w),
+                child: SizedBox(
+                  height: 40.w,
+                  child: Row(
+                    children: [
+                      Expanded(
+                        flex: 2,
+                        child: Text(
+                          _benefitRows[r][0],
+                          style: TextStyle(
+                            fontSize: 12.5.sp,
+                            color: Colors.white.withValues(alpha: 0.92),
+                          ),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
+                      for (int c = 1; c < 4; c++)
+                        _valueCellFor(_benefitRows[r][c], c),
+                    ],
+                  ),
+                ),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  /// 表格取值单元格（✓ → 图标；无限/更多 → 金色文字；有限 → 白色；-- → 灰色）
+  Widget _valueCellFor(String v, int col) {
+    final isCheck = v == '✓';
+    final gold = col >= 2;
+    final color = isCheck
+        ? _goldLight
+        : gold
+            ? _goldLight
+            : v == '--'
+                ? const Color(0xFF5B6680)
+                : Colors.white;
+    return Expanded(
+      child: SizedBox(
+        height: 40.w,
+        child: Center(
+          child: isCheck
+              ? Icon(RemixIcons.check_line, size: 16.w, color: _goldLight)
+              : Text(
+                  v,
+                  style: TextStyle(
+                    fontSize: 12.sp,
+                    fontWeight: FontWeight.w600,
+                    color: color,
+                  ),
+                ),
+        ),
       ),
     );
   }
@@ -449,9 +560,16 @@ class _SubscriptionPageState extends State<SubscriptionPage> {
         height: 54.w,
         decoration: BoxDecoration(
           gradient: const LinearGradient(
-            colors: [Color(0xFFFFE3A0), Color(0xFFF5C563)],
+            colors: [Color(0xFFFFE3A0), Color(0xFFF0BC55)],
           ),
           borderRadius: BorderRadius.circular(27.r),
+          boxShadow: [
+            BoxShadow(
+              color: _gold.withValues(alpha: 0.35),
+              blurRadius: 16.w,
+              offset: Offset(0, 6.w),
+            ),
+          ],
         ),
         alignment: Alignment.center,
         child: Text(
@@ -460,35 +578,6 @@ class _SubscriptionPageState extends State<SubscriptionPage> {
             fontSize: 17.sp,
             fontWeight: FontWeight.w800,
             color: const Color(0xFF241A06),
-          ),
-        ),
-      ),
-    );
-  }
-
-  // 大 V 水印
-  Widget _watermarkV() {
-    return Transform.rotate(
-      angle: -0.42,
-      child: Container(
-        width: 150.w,
-        height: 150.w,
-        decoration: BoxDecoration(
-          gradient: const LinearGradient(
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-            colors: [Color(0xFF1A2438), Color(0xFF0D1526)],
-          ),
-          borderRadius: BorderRadius.circular(30.r),
-          border: Border.all(color: const Color(0xFF223048), width: 2.w),
-        ),
-        alignment: Alignment.center,
-        child: Text(
-          'V',
-          style: TextStyle(
-            fontSize: 64.sp,
-            fontWeight: FontWeight.w900,
-            color: const Color(0xFF182338),
           ),
         ),
       ),

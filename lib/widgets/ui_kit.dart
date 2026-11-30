@@ -91,9 +91,8 @@ class HexMedal extends StatelessWidget {
       child: CustomPaint(
         painter: _HexPainter(_gradients[style]!),
         child: Center(
-          child: Icon(
-            RemixIcons.anchor_fill,
-            size: size * 0.42,
+          child: FishIcon(
+            size: size * 0.46,
             color: Colors.white.withValues(alpha: 0.9),
           ),
         ),
@@ -116,19 +115,79 @@ class _HexPainter extends CustomPainter {
         colors: colors,
       ).createShader(Offset.zero & size);
 
-    final path = Path()
-      ..moveTo(size.width * 0.5, 0)
-      ..lineTo(size.width, size.height * 0.25)
-      ..lineTo(size.width, size.height * 0.75)
-      ..lineTo(size.width * 0.5, size.height)
-      ..lineTo(0, size.height * 0.75)
-      ..lineTo(0, size.height * 0.25)
+    Path hexPath(Size s) => Path()
+      ..moveTo(s.width * 0.5, 0)
+      ..lineTo(s.width, s.height * 0.25)
+      ..lineTo(s.width, s.height * 0.75)
+      ..lineTo(s.width * 0.5, s.height)
+      ..lineTo(0, s.height * 0.75)
+      ..lineTo(0, s.height * 0.25)
       ..close();
+
+    final path = hexPath(size);
     canvas.drawPath(path, paint);
+    // 内圈描边（勋章立体感）
+    canvas.drawPath(
+      hexPath(Size(size.width * 0.82, size.height * 0.82)),
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = size.width * 0.022
+        ..color = Colors.white.withValues(alpha: 0.35),
+    );
   }
 
   @override
   bool shouldRepaint(covariant _HexPainter oldDelegate) => oldDelegate.colors != colors;
+}
+
+/// 小鱼剪影（RemixIcons 无鱼形图标，CustomPaint 近似）
+class FishIcon extends StatelessWidget {
+  final double size;
+  final Color color;
+
+  const FishIcon({super.key, required this.size, this.color = Colors.white});
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      width: size.w,
+      height: size.w * 0.62,
+      child: CustomPaint(painter: _FishPainter(color)),
+    );
+  }
+}
+
+class _FishPainter extends CustomPainter {
+  final Color color;
+
+  _FishPainter(this.color);
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final paint = Paint()..color = color;
+    final w = size.width;
+    final h = size.height;
+    // 身体（椭圆，头朝左）
+    canvas.drawOval(Rect.fromLTWH(0, h * 0.14, w * 0.6, h * 0.72), paint);
+    // 尾鳍（燕尾三角）
+    final tail = Path()
+      ..moveTo(w * 0.56, h * 0.5)
+      ..lineTo(w * 0.94, h * 0.05)
+      ..lineTo(w * 0.78, h * 0.5)
+      ..lineTo(w * 0.94, h * 0.95)
+      ..close();
+    canvas.drawPath(tail, paint);
+    // 背鳍
+    final fin = Path()
+      ..moveTo(w * 0.14, h * 0.2)
+      ..quadraticBezierTo(w * 0.32, 0, w * 0.46, h * 0.18)
+      ..close();
+    canvas.drawPath(fin, paint);
+  }
+
+  @override
+  bool shouldRepaint(covariant _FishPainter oldDelegate) =>
+      oldDelegate.color != color;
 }
 
 
@@ -237,11 +296,12 @@ class InkButton extends StatelessWidget {
   }
 }
 
-/// APP Logo：荧光绿圆角方块 + 黑色小熊钓鱼插画占位
+/// APP Logo：圆角方块 + 小熊钓鱼剪影（默认白底，弹窗内可用荧光绿底）
 class AppLogo extends StatelessWidget {
   final double size;
+  final Color? background;
 
-  const AppLogo({super.key, this.size = 88});
+  const AppLogo({super.key, this.size = 88, this.background});
 
   @override
   Widget build(BuildContext context) {
@@ -249,13 +309,13 @@ class AppLogo extends StatelessWidget {
       width: size.w,
       height: size.w,
       decoration: BoxDecoration(
-        color: Constants.LIME,
-        borderRadius: BorderRadius.circular(size * 0.27),
+        color: background ?? Colors.white,
+        borderRadius: BorderRadius.circular(size * 0.24),
       ),
-      child: Icon(
-        RemixIcons.bear_smile_fill,
-        size: size * 0.5,
-        color: Constants.INK,
+      padding: EdgeInsets.all(size * 0.16),
+      child: Image.asset(
+        'assets/logo/logo_bear.png',
+        fit: BoxFit.contain,
       ),
     );
   }
@@ -279,6 +339,99 @@ class TopGradientBox extends StatelessWidget {
         ),
       ),
       child: child,
+    );
+  }
+}
+
+/// 深蓝海洋背景（0.1x 登录流程设计稿）：蓝湖导出海洋大图，缺失时渐变兜底
+class OceanBackgroundBox extends StatelessWidget {
+  final Widget child;
+
+  const OceanBackgroundBox({super.key, required this.child});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      decoration: const BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [Constants.OCEAN_DEEP, Constants.OCEAN_LIGHT],
+        ),
+        // 蓝湖导出海洋大图（拼合自 0.1.1/0.2.1/0.4.1 三张设计稿）
+        image: DecorationImage(
+          image: AssetImage('assets/images/login_bg.png'),
+          fit: BoxFit.cover,
+          alignment: Alignment.topCenter,
+        ),
+      ),
+      child: child,
+    );
+  }
+}
+
+/// 毛玻璃输入条（深色海洋背景页）：半透明白胶囊 + 白色图标/文字
+class GlassInput extends StatelessWidget {
+  final TextEditingController? controller;
+  final String hint;
+  final IconData? prefixIcon;
+  final Widget? prefix;
+  final Widget? suffix;
+  final TextInputType? keyboardType;
+  final ValueChanged<String>? onChanged;
+  final bool readOnly;
+  final double height;
+
+  const GlassInput({
+    super.key,
+    this.controller,
+    required this.hint,
+    this.prefixIcon,
+    this.prefix,
+    this.suffix,
+    this.keyboardType,
+    this.onChanged,
+    this.readOnly = false,
+    this.height = 56,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      height: height.w,
+      padding: EdgeInsets.symmetric(horizontal: 20.w),
+      decoration: BoxDecoration(
+        color: Colors.white.withValues(alpha: 0.15),
+        borderRadius: BorderRadius.circular(height / 2),
+      ),
+      child: Row(
+        children: [
+          if (prefix != null) ...[prefix!, SizedBox(width: 12.w)] else if (prefixIcon != null) ...[
+            Icon(prefixIcon, size: 20.w, color: Colors.white),
+            SizedBox(width: 12.w),
+          ],
+          Expanded(
+            child: TextField(
+              controller: controller,
+              keyboardType: keyboardType,
+              onChanged: onChanged,
+              readOnly: readOnly,
+              style: TextStyle(fontSize: 15.sp, color: Colors.white),
+              cursorColor: Colors.white,
+              decoration: InputDecoration(
+                isCollapsed: true,
+                border: InputBorder.none,
+                hintText: hint,
+                hintStyle: TextStyle(
+                  fontSize: 15.sp,
+                  color: Colors.white.withValues(alpha: 0.55),
+                ),
+              ),
+            ),
+          ),
+          ?suffix,
+        ],
+      ),
     );
   }
 }
@@ -308,14 +461,23 @@ class CircleBackButton extends StatelessWidget {
 class AgreementFooter extends StatelessWidget {
   final VoidCallback? onUserAgreement;
   final VoidCallback? onPrivacyAgreement;
+  // 深色海洋背景页配色：正文白色半透明、链接荧光绿
+  final Color? textColor;
+  final Color? linkColor;
 
-  const AgreementFooter({super.key, this.onUserAgreement, this.onPrivacyAgreement});
+  const AgreementFooter({
+    super.key,
+    this.onUserAgreement,
+    this.onPrivacyAgreement,
+    this.textColor,
+    this.linkColor,
+  });
 
   @override
   Widget build(BuildContext context) {
     return Text.rich(
       TextSpan(
-        style: TextStyle(fontSize: 12.sp, color: Constants.GRAY),
+        style: TextStyle(fontSize: 12.sp, color: textColor ?? Constants.GRAY),
         children: [
           const TextSpan(text: '登录即代表您已阅读并同意'),
           _linkSpan(context, '《用户协议》', onUserAgreement),
@@ -332,7 +494,7 @@ class AgreementFooter extends StatelessWidget {
     return TextSpan(
       text: text,
       style: TextStyle(
-        color: Constants.INK,
+        color: linkColor ?? Constants.INK,
         fontWeight: FontWeight.w600,
       ),
       recognizer: onTap == null

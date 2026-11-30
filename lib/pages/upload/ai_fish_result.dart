@@ -1,18 +1,27 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:remixicon/remixicon.dart';
 
-import 'package:FishMark/config/constants.dart';
+import 'package:FishMark/mock/report_data.dart';
 import 'package:FishMark/pages/upload/catch_upload.dart';
-import 'package:FishMark/widgets/empty_widget.dart';
+import 'package:FishMark/widgets/net_image.dart';
+import 'package:FishMark/widgets/ui_kit.dart';
 
-/// @desc AI识鱼结果页：展示 POST /ai/recognize 的同步识别结果 → 确认鱼种 → 去记录鱼获
+/// @desc 3.2.3 AI识鱼 - 识别结果（深色版式：实拍图 + 鱼种资料卡）
+/// @desc 3.2.3 AI识鱼 - 识别结果（深色版式：实拍图 + 鱼种资料卡）
 class AiFishResultPage extends StatefulWidget {
   // 识别结果（recognition：fish_species / scientific_name / confidence / description / suggestions）
   final Map<String, dynamic> recognition;
+  // 用户拍摄/选择的图片本地路径（可空：回退 mock 示例图）
+  final String? imagePath;
 
   const AiFishResultPage({
     super.key,
     required this.recognition,
+    this.imagePath,
   });
 
   @override
@@ -20,6 +29,11 @@ class AiFishResultPage extends StatefulWidget {
 }
 
 class _AiFishResultPageState extends State<AiFishResultPage> {
+  // 深色底（近黑的墨绿）
+  static const Color _kDarkBg = Color(0xFF0D1613);
+  // 资料卡描边
+  static Color get _cardBorder => Colors.white.withValues(alpha: 0.22);
+
   bool _failed = false;
 
   @override
@@ -44,15 +58,13 @@ class _AiFishResultPageState extends State<AiFishResultPage> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: Constants.BG_COLOR,
-      appBar: AppBar(
-        backgroundColor: Colors.white,
-        elevation: 0,
-        title: Text('识别结果', style: TextStyle(fontSize: 34.sp)),
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: SystemUiOverlayStyle.light,
+      child: Scaffold(
+        backgroundColor: _kDarkBg,
+        body: _failed ? _buildFailed() : _buildResult(),
+        bottomNavigationBar: _failed ? _buildFailedBar() : _buildBottomBar(),
       ),
-      body: _failed ? _buildFailed() : _buildResult(),
-      bottomNavigationBar: _failed ? null : _buildBottomBar(),
     );
   }
 
@@ -62,21 +74,27 @@ class _AiFishResultPageState extends State<AiFishResultPage> {
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          const EmptyWidget(text: '未能识别出鱼种，换个角度试试', icon: Icons.help_outline),
-          SizedBox(height: 48.w),
-          ElevatedButton(
-            onPressed: () => Navigator.of(context).pop(),
-            style: ElevatedButton.styleFrom(
-              backgroundColor: Constants.PRIMARY_COLOR,
-              foregroundColor: Colors.white,
-              minimumSize: Size(240.w, 88.w),
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(44.w),
-              ),
-            ),
-            child: Text('重新识别', style: TextStyle(fontSize: 30.sp)),
+          Icon(RemixIcons.image_line, size: 64.w, color: Colors.white24),
+          SizedBox(height: 24.w),
+          Text(
+            '未能识别出鱼种，换个角度试试',
+            style: TextStyle(fontSize: 15.sp, color: Colors.white54),
           ),
         ],
+      ),
+    );
+  }
+
+  Widget _buildFailedBar() {
+    return SafeArea(
+      top: false,
+      child: Padding(
+        padding: EdgeInsets.fromLTRB(24.w, 8.w, 24.w, 12.w),
+        child: LimeButton(
+          text: '重新识别',
+          height: 48,
+          onPressed: () => Navigator.of(context).pop(),
+        ),
       ),
     );
   }
@@ -88,161 +106,136 @@ class _AiFishResultPageState extends State<AiFishResultPage> {
     final scientificName = recognition['scientific_name'];
     final description = recognition['description'];
     final suggestions = recognition['suggestions'];
-    return ListView(
-      padding: EdgeInsets.all(32.w),
+    return Stack(
       children: [
-        // 主结果卡
-        Container(
-          padding: EdgeInsets.all(32.w),
-          decoration: BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.circular(24.w),
-          ),
-          child: Column(
-            children: [
-              Icon(Icons.set_meal,
-                  size: 120.w, color: Constants.PRIMARY_COLOR),
-              SizedBox(height: 16.w),
-              Text(
-                species.toString(),
-                style: TextStyle(
-                  fontSize: 44.sp,
-                  fontWeight: FontWeight.w700,
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            // 识别照片（用户实拍优先，回退 mock 示例图）
+            SizedBox(
+              height: 300.w,
+              width: double.infinity,
+              child: widget.imagePath != null
+                  ? Image.file(
+                      File(widget.imagePath!),
+                      fit: BoxFit.cover,
+                      errorBuilder: (_, _, _) => const NetImagePlaceholder(),
+                    )
+                  : NetImage(
+                      url: ReportData.aiFishResult.image,
+                      width: double.infinity,
+                      height: 300.w,
+                    ),
+            ),
+            Expanded(
+              child: ListView(
+                padding: EdgeInsets.all(24.w),
+                children: [
+                  // 鱼种名卡
+                  Container(
+                    padding: EdgeInsets.symmetric(horizontal: 20.w, vertical: 16.w),
+                    decoration: BoxDecoration(
+                      border: Border.all(color: _cardBorder, width: 1),
+                      borderRadius: BorderRadius.circular(12.r),
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          species.toString(),
+                          style: TextStyle(
+                            fontSize: 19.sp,
+                            fontWeight: FontWeight.w700,
+                            color: Colors.white,
+                          ),
+                        ),
+                        if (scientificName != null &&
+                            scientificName.toString().isNotEmpty) ...[
+                          SizedBox(height: 6.w),
+                          Text(
+                            scientificName.toString(),
+                            style: TextStyle(
+                              fontSize: 13.sp,
+                              fontStyle: FontStyle.italic,
+                              color: Colors.white60,
+                            ),
+                          ),
+                        ],
+                      ],
+                    ),
+                  ),
+                  SizedBox(height: 16.w),
+                  // 说明卡
+                  Container(
+                    constraints: BoxConstraints(minHeight: 360.w),
+                    padding: EdgeInsets.all(20.w),
+                    decoration: BoxDecoration(
+                      border: Border.all(color: _cardBorder, width: 1),
+                      borderRadius: BorderRadius.circular(12.r),
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        if (description != null &&
+                            description.toString().isNotEmpty)
+                          Text(
+                            description.toString(),
+                            style: TextStyle(
+                              fontSize: 15.sp,
+                              color: Colors.white,
+                              height: 1.7,
+                            ),
+                          ),
+                        if (suggestions is List && suggestions.isNotEmpty) ...[
+                          SizedBox(height: 16.w),
+                          Text(
+                            suggestions.map((s) => '· $s').join('\n'),
+                            style: TextStyle(
+                              fontSize: 13.sp,
+                              color: Colors.white60,
+                              height: 1.7,
+                            ),
+                          ),
+                        ],
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+        // 左上角关闭
+        SafeArea(
+          child: Padding(
+            padding: EdgeInsets.symmetric(horizontal: 20.w, vertical: 8.w),
+            child: Align(
+              alignment: Alignment.centerLeft,
+              child: GestureDetector(
+                onTap: () => Navigator.of(context).pop(),
+                child: Icon(
+                  RemixIcons.close_line,
+                  size: 24.w,
+                  color: Colors.white,
                 ),
               ),
-              if (scientificName != null &&
-                  scientificName.toString().isNotEmpty) ...[
-                SizedBox(height: 8.w),
-                Text(
-                  '学名：$scientificName',
-                  style: TextStyle(
-                    fontSize: 26.sp,
-                    color: Constants.TEXT_SECONDARY_COLOR,
-                  ),
-                ),
-              ],
-              SizedBox(height: 16.w),
-              // 置信度
-              if (recognition['confidence'] != null)
-                Text(
-                  '置信度 ${((double.tryParse(recognition['confidence'].toString()) ?? 0) * 100).toStringAsFixed(0)}%',
-                  style: TextStyle(
-                    fontSize: 26.sp,
-                    color: Constants.HIGHLIGHT_COLOR,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-            ],
+            ),
           ),
         ),
-        // 说明
-        if (description != null && description.toString().isNotEmpty) ...[
-          SizedBox(height: 24.w),
-          Container(
-            padding: EdgeInsets.all(24.w),
-            decoration: BoxDecoration(
-              color: Colors.white,
-              borderRadius: BorderRadius.circular(24.w),
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  '鱼种介绍',
-                  style: TextStyle(
-                    fontSize: 28.sp,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-                SizedBox(height: 16.w),
-                Text(
-                  description.toString(),
-                  style: TextStyle(
-                    fontSize: 26.sp,
-                    color: Constants.TEXT_SECONDARY_COLOR,
-                    height: 1.6,
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ],
-        // 作钓建议
-        if (suggestions is List && suggestions.isNotEmpty) ...[
-          SizedBox(height: 24.w),
-          Container(
-            padding: EdgeInsets.all(24.w),
-            decoration: BoxDecoration(
-              color: Constants.PRIMARY_COLOR.withValues(alpha: 0.06),
-              borderRadius: BorderRadius.circular(24.w),
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  '推荐拟饵/钓法',
-                  style: TextStyle(
-                    fontSize: 28.sp,
-                    fontWeight: FontWeight.w600,
-                    color: Constants.PRIMARY_COLOR,
-                  ),
-                ),
-                SizedBox(height: 12.w),
-                Text(
-                  suggestions.map((s) => '· $s').join('\n'),
-                  style: TextStyle(
-                    fontSize: 26.sp,
-                    color: Constants.TEXT_DEFAULT_COLOR,
-                    height: 1.6,
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ],
       ],
     );
   }
 
-  // 底部操作栏
+  // 底部：保存鱼获（荧光绿胶囊）
   Widget _buildBottomBar() {
     return SafeArea(
-      child: Container(
-        color: Colors.white,
-        padding: EdgeInsets.fromLTRB(32.w, 16.w, 32.w, 16.w),
-        child: Row(
-          children: [
-            Expanded(
-              child: OutlinedButton(
-                onPressed: () => Navigator.of(context).pop(),
-                style: OutlinedButton.styleFrom(
-                  foregroundColor: Constants.TEXT_SECONDARY_COLOR,
-                  minimumSize: Size(double.infinity, 88.w),
-                  side: BorderSide(color: Constants.LINE_COLOR),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(44.w),
-                  ),
-                ),
-                child: Text('返回', style: TextStyle(fontSize: 30.sp)),
-              ),
-            ),
-            SizedBox(width: 24.w),
-            Expanded(
-              flex: 2,
-              child: ElevatedButton(
-                onPressed: _goCatchUpload,
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: Constants.PRIMARY_COLOR,
-                  foregroundColor: Colors.white,
-                  minimumSize: Size(double.infinity, 88.w),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(44.w),
-                  ),
-                ),
-                child: Text('去记录鱼获', style: TextStyle(fontSize: 30.sp)),
-              ),
-            ),
-          ],
+      top: false,
+      child: Padding(
+        padding: EdgeInsets.fromLTRB(24.w, 8.w, 24.w, 12.w),
+        child: LimeButton(
+          text: '保存鱼获',
+          height: 48,
+          onPressed: _goCatchUpload,
         ),
       ),
     );

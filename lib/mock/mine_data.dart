@@ -100,12 +100,12 @@ class VipBenefit {
 }
 
 class MineData {
-  /// 头部统计
+  /// 头部统计（ghost 为数字背后的单位水印）
   static const stats = [
-    {'value': '128', 'label': '累计渔获'},
-    {'value': '28', 'label': '解锁鱼种'},
-    {'value': '285.6kg', 'label': '累计重量'},
-    {'value': '24.8cm', 'label': '最大渔获'},
+    {'value': '128', 'label': '累计渔获', 'ghost': 'PCS'},
+    {'value': '86.4', 'label': '最大长度', 'ghost': 'CM'},
+    {'value': '27.28', 'label': '最大重量', 'ghost': 'KG'},
+    {'value': '34', 'label': '解锁鱼种', 'ghost': 'SPEC'},
   ];
 
   /// 我的图鉴（横滑）
@@ -144,23 +144,8 @@ class MineData {
       title: [
         TimelineSeg('完成'),
         TimelineSeg('“精准猎手挑战”', bold: true),
-        TimelineSeg('获得成就徽章'),
+        TimelineSeg('获得成就章'),
       ],
-      date: '2026年 12月22日 13:58:01',
-    ),
-    const TimelineEvent(
-      type: TimelineType.record,
-      image: 'https://picsum.photos/seed/luji-tl-2/240/240',
-      title: [
-        TimelineSeg('刷新了'),
-        TimelineSeg('“海鲈鱼”', bold: true),
-        TimelineSeg('渔获记录'),
-      ],
-      date: '2026年 12月22日 13:58:01',
-    ),
-    const TimelineEvent(
-      type: TimelineType.spot,
-      title: [TimelineSeg('发现新钓点')],
       date: '2026年 12月22日 13:58:01',
     ),
   ];

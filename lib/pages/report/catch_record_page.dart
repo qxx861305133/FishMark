@@ -7,7 +7,7 @@ import 'package:remixicon/remixicon.dart';
 
 import 'package:FishMark/config/constants.dart';
 import 'package:FishMark/mock/report_data.dart';
-import 'package:FishMark/pages/report/gear_add_page.dart';
+import 'package:FishMark/pages/report/catch_detail_page.dart';
 import 'package:FishMark/pages/upload/spot_map_page.dart';
 import 'package:FishMark/widgets/net_image.dart';
 import 'package:FishMark/widgets/ui_kit.dart';
@@ -24,8 +24,8 @@ class CatchRecordPage extends StatefulWidget {
 }
 
 class _CatchRecordPageState extends State<CatchRecordPage> {
-  // 0 我的装备 / 1 常用组合
-  int _tab = 0;
+  // 0 默认组合（常用组合卡片）/ 1 我的装备（装备列表），与设计稿胶囊顺序一致
+  int _tab = 1;
   // 已勾选装备
   final Set<int> _gearChecked = {0, 1};
   // 已勾选组合
@@ -36,74 +36,77 @@ class _CatchRecordPageState extends State<CatchRecordPage> {
     final record = ReportData.catchRecord;
     return Scaffold(
       backgroundColor: Colors.white,
-      appBar: AppBar(
-        backgroundColor: Colors.white,
-        surfaceTintColor: Colors.transparent,
-        elevation: 0,
-        centerTitle: true,
-        leading: IconButton(
-          onPressed: () => Navigator.of(context).pop(),
-          icon: Icon(RemixIcons.arrow_left_line, size: 24.w, color: Constants.INK),
-        ),
-        title: Text(
-          '记录渔获',
-          style: TextStyle(fontSize: 16.sp, fontWeight: FontWeight.w600, color: Constants.INK),
-        ),
-      ),
       body: Column(
         children: [
+          // 顶部：全幅渔获照片 + 悬浮导航（返回 / 居中标题）
+          Stack(
+            children: [
+              SizedBox(
+                height: 266.w,
+                width: double.infinity,
+                child: widget.imagePath != null
+                    ? Image.file(
+                        File(widget.imagePath!),
+                        fit: BoxFit.cover,
+                        errorBuilder: (_, _, _) => const NetImagePlaceholder(),
+                      )
+                    : NetImage(
+                        url: record.photo,
+                        width: double.infinity,
+                        height: 266.w,
+                      ),
+              ),
+              SafeArea(
+                child: SizedBox(
+                  height: 44.w,
+                  child: Stack(
+                    alignment: Alignment.center,
+                    children: [
+                      Text(
+                        '记录渔获',
+                        style: TextStyle(
+                          fontSize: 16.sp,
+                          fontWeight: FontWeight.w600,
+                          color: Colors.white,
+                        ),
+                      ),
+                      Positioned(
+                        left: 16.w,
+                        child: GestureDetector(
+                          onTap: () => Navigator.of(context).pop(),
+                          child: Container(
+                            width: 32.w,
+                            height: 32.w,
+                            decoration: BoxDecoration(
+                              color: Colors.black.withValues(alpha: 0.35),
+                              shape: BoxShape.circle,
+                            ),
+                            child: Icon(
+                              RemixIcons.arrow_left_s_line,
+                              size: 22.w,
+                              color: Colors.white,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ],
+          ),
           Expanded(
             child: ListView(
               padding: EdgeInsets.only(bottom: 16.w),
               children: [
-                // 渔获照片（用户实拍优先）
-                Padding(
-                  padding: EdgeInsets.fromLTRB(24.w, 8.w, 24.w, 0),
-                  child: ClipRRect(
-                    borderRadius: BorderRadius.circular(16.r),
-                    child: AspectRatio(
-                      aspectRatio: 3 / 2,
-                      child: widget.imagePath != null
-                          ? Image.file(
-                              File(widget.imagePath!),
-                              fit: BoxFit.cover,
-                              errorBuilder: (_, _, _) =>
-                                  const NetImagePlaceholder(),
-                            )
-                          : Image.network(
-                              record.photo,
-                              fit: BoxFit.cover,
-                              loadingBuilder: (_, child, progress) =>
-                                  progress == null
-                                      ? child
-                                      : const NetImagePlaceholder(),
-                              errorBuilder: (_, _, _) =>
-                                  const NetImagePlaceholder(),
-                            ),
-                    ),
-                  ),
-                ),
-                SizedBox(height: 24.w),
-                // 基础信息
-                Padding(
-                  padding: EdgeInsets.symmetric(horizontal: pagePadding),
-                  child: Text(
-                    '基础信息',
-                    style: TextStyle(
-                      fontSize: 16.sp,
-                      fontWeight: FontWeight.w700,
-                      color: Constants.INK,
-                    ),
-                  ),
-                ),
-                SizedBox(height: 8.w),
+                // 基础信息行
                 _infoRow('鱼种', value: record.species, required: true),
-                _infoRow('长度', value: record.length),
-                _infoRow('重量', value: record.weight),
+                _infoRow('长度', value: record.length, boldValue: true),
+                _infoRow('重量', value: record.weight, boldValue: true),
                 _infoRow('钓获时间', value: record.time),
                 _infoRow('钓点', value: record.spot, showPin: true, onTap: _goSpotUpload),
-                SizedBox(height: 24.w),
-                // 使用装备 + tab 切换
+                SizedBox(height: 20.w),
+                // 使用装备 + tab 切换（设计稿顺序：默认组合 / 我的装备）
                 Padding(
                   padding: EdgeInsets.symmetric(horizontal: pagePadding),
                   child: Row(
@@ -119,16 +122,16 @@ class _CatchRecordPageState extends State<CatchRecordPage> {
                       ),
                       Row(
                         children: [
-                          _tabPill('我的装备', 0),
+                          _tabPill('默认组合', 0),
                           SizedBox(width: 8.w),
-                          _tabPill('常用组合', 1),
+                          _tabPill('我的装备', 1),
                         ],
                       ),
                     ],
                   ),
                 ),
                 SizedBox(height: 12.w),
-                if (_tab == 0) _buildGearList() else _buildComboList(),
+                if (_tab == 0) _buildComboGrid() else _buildGearList(),
               ],
             ),
           ),
@@ -138,7 +141,7 @@ class _CatchRecordPageState extends State<CatchRecordPage> {
             child: Padding(
               padding: EdgeInsets.fromLTRB(24.w, 8.w, 24.w, 12.w),
               child: InkButton(
-                text: '保存记录',
+                text: '保存鱼获',
                 height: 48,
                 onPressed: _save,
               ),
@@ -149,10 +152,12 @@ class _CatchRecordPageState extends State<CatchRecordPage> {
     );
   }
 
-  // 保存记录
+  // 保存记录 → 渔获详情
   void _save() {
     Fluttertoast.showToast(msg: '渔获记录已保存');
-    Navigator.of(context).pop();
+    Navigator.of(context).pushReplacement(
+      MaterialPageRoute(builder: (_) => const CatchDetailPage()),
+    );
   }
 
   // 点击钓点 → 去上传钓点
@@ -188,7 +193,14 @@ class _CatchRecordPageState extends State<CatchRecordPage> {
   }
 
   // 基础信息行
-  Widget _infoRow(String label, {String value = '', bool required = false, bool showPin = false, VoidCallback? onTap}) {
+  Widget _infoRow(
+    String label, {
+    String value = '',
+    bool required = false,
+    bool boldValue = false,
+    bool showPin = false,
+    VoidCallback? onTap,
+  }) {
     final row = Container(
       height: 52.w,
       padding: EdgeInsets.symmetric(horizontal: pagePadding),
@@ -213,7 +225,7 @@ class _CatchRecordPageState extends State<CatchRecordPage> {
             value,
             style: TextStyle(
               fontSize: 15.sp,
-              fontWeight: FontWeight.w500,
+              fontWeight: boldValue ? FontWeight.w700 : FontWeight.w500,
               color: Constants.INK,
             ),
           ),
@@ -234,35 +246,6 @@ class _CatchRecordPageState extends State<CatchRecordPage> {
       children: [
         for (var i = 0; i < ReportData.myGears.length; i++)
           _gearRow(ReportData.myGears[i], i),
-        // 添加装备入口（记录流程内）
-        Padding(
-          padding: EdgeInsets.fromLTRB(24.w, 12.w, 24.w, 0),
-          child: GestureDetector(
-            onTap: () {
-              Navigator.of(context).push(
-                MaterialPageRoute(builder: (_) => const GearAddPage()),
-              );
-            },
-            child: Container(
-              height: 44.w,
-              decoration: BoxDecoration(
-                color: Constants.INPUT_BG,
-                borderRadius: BorderRadius.circular(12.r),
-              ),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Icon(RemixIcons.add_circle_line, size: 18.w, color: Constants.GRAY),
-                  SizedBox(width: 6.w),
-                  Text(
-                    '添加装备',
-                    style: TextStyle(fontSize: 13.sp, color: Constants.GRAY),
-                  ),
-                ],
-              ),
-            ),
-          ),
-        ),
       ],
     );
   }
@@ -283,14 +266,12 @@ class _CatchRecordPageState extends State<CatchRecordPage> {
           children: [
             ClipRRect(
               borderRadius: BorderRadius.circular(12.r),
-              child: Image.network(
-                gear.image,
+              child: NetImage(
+                url: gear.image,
                 width: 56.w,
                 height: 56.w,
                 fit: BoxFit.cover,
-                loadingBuilder: (_, child, progress) =>
-                    progress == null ? child : const NetImagePlaceholder(),
-                errorBuilder: (_, _, _) => const NetImagePlaceholder(),
+                borderRadius: 12.r,
               ),
             ),
             SizedBox(width: 12.w),
@@ -342,74 +323,138 @@ class _CatchRecordPageState extends State<CatchRecordPage> {
     );
   }
 
-  // 常用组合列表
-  Widget _buildComboList() {
-    return Column(
-      children: [
-        for (var i = 0; i < ReportData.combos.length; i++)
-          _comboRow(ReportData.combos[i], i),
-      ],
+  // 常用组合：两列卡片网格
+  Widget _buildComboGrid() {
+    return Padding(
+      padding: EdgeInsets.symmetric(horizontal: pagePadding),
+      child: GridView.count(
+        crossAxisCount: 2,
+        shrinkWrap: true,
+        physics: const NeverScrollableScrollPhysics(),
+        mainAxisSpacing: 10.w,
+        crossAxisSpacing: 10.w,
+        childAspectRatio: 0.70,
+        padding: EdgeInsets.zero,
+        children: [
+          for (var i = 0; i < ReportData.combos.length; i++)
+            _comboCard(ReportData.combos[i], i),
+        ],
+      ),
     );
   }
 
-  // 组合条目
-  Widget _comboRow(RecordComboItem combo, int index) {
+  // 组合卡片：勾选圆点 + 组合图 + 名称/标签 + 描述 + 装备缩略图
+  Widget _comboCard(RecordComboItem combo, int index) {
     final checked = _comboChecked.contains(index);
     return GestureDetector(
       onTap: () => setState(() {
         checked ? _comboChecked.remove(index) : _comboChecked.add(index);
       }),
-      child: Container(
-        padding: EdgeInsets.symmetric(horizontal: pagePadding, vertical: 12.w),
-        decoration: const BoxDecoration(
-          border: Border(bottom: BorderSide(color: Constants.BORDER)),
-        ),
-        child: Row(
-          children: [
-            ClipRRect(
-              borderRadius: BorderRadius.circular(12.r),
-              child: Image.network(
-                combo.image,
-                width: 56.w,
-                height: 56.w,
+      behavior: HitTestBehavior.opaque,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          _comboCheckCircle(checked),
+          SizedBox(height: 6.w),
+          // 组合封面
+          Expanded(
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(10.r),
+              child: NetImage(
+                url: combo.image,
+                width: double.infinity,
                 fit: BoxFit.cover,
-                loadingBuilder: (_, child, progress) =>
-                    progress == null ? child : const NetImagePlaceholder(),
-                errorBuilder: (_, _, _) => const NetImagePlaceholder(),
               ),
             ),
-            SizedBox(width: 12.w),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    combo.name,
-                    style: TextStyle(
-                      fontSize: 15.sp,
-                      fontWeight: FontWeight.w600,
-                      color: Constants.INK,
-                    ),
+          ),
+          SizedBox(height: 8.w),
+          // 名称 + 标签
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  combo.name,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontSize: 14.sp,
+                    fontWeight: FontWeight.w700,
+                    color: Constants.INK,
                   ),
-                  SizedBox(height: 4.w),
-                  Text(
-                    combo.desc,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(fontSize: 12.sp, color: Constants.GRAY_LIGHT),
-                  ),
-                ],
+                ),
               ),
+              SizedBox(width: 4.w),
+              Container(
+                padding: EdgeInsets.symmetric(horizontal: 6.w, vertical: 2.w),
+                decoration: BoxDecoration(
+                  color: Constants.INPUT_BG,
+                  borderRadius: BorderRadius.circular(6.r),
+                ),
+                child: Text(
+                  '常用',
+                  style: TextStyle(
+                    fontSize: 10.sp,
+                    color: Constants.GRAY,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          SizedBox(height: 4.w),
+          // 描述
+          Text(
+            combo.desc,
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(
+              fontSize: 11.sp,
+              color: Constants.GRAY_LIGHT,
+              height: 1.4,
             ),
-            SizedBox(width: 12.w),
-            _checkCircle(checked),
-          ],
-        ),
+          ),
+          SizedBox(height: 8.w),
+          // 装备缩略图
+          Row(
+            children: [
+              for (var i = 0; i < combo.thumbs.length && i < 3; i++) ...[
+                if (i > 0) SizedBox(width: 8.w),
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(6.r),
+                  child: NetImage(
+                    url: combo.thumbs[i],
+                    width: 44.w,
+                    height: 34.w,
+                    fit: BoxFit.cover,
+                    borderRadius: 6.r,
+                  ),
+                ),
+              ],
+            ],
+          ),
+        ],
       ),
     );
   }
 
-  // 勾选圆点：荧光绿选中 / 白底描边未选
+  // 组合卡片勾选圆点：荧光绿选中 / 深色描边未选
+  Widget _comboCheckCircle(bool checked) {
+    return Container(
+      width: 22.w,
+      height: 22.w,
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        color: checked ? Constants.LIME : Colors.transparent,
+        border: checked
+            ? null
+            : Border.all(color: const Color(0xFF333333), width: 1.5.w),
+      ),
+      child: checked
+          ? Icon(RemixIcons.check_line, size: 14.w, color: Constants.INK)
+          : null,
+    );
+  }
+
+  // 装备勾选圆点：荧光绿选中 / 白底描边未选
   Widget _checkCircle(bool checked) {
     return Container(
       width: 22.w,

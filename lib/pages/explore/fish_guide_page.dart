@@ -114,6 +114,40 @@ class FishGuidePage extends StatelessWidget {
         fit: StackFit.expand,
         children: [
           NetImage(url: record.heroImage, width: double.infinity, height: double.infinity),
+          // 稀有鱼种金色角标
+          Positioned(
+            right: 12.w,
+            top: 12.w,
+            child: Container(
+              padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 6.w),
+              decoration: BoxDecoration(
+                gradient: const LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: [Color(0xFFF7D774), Color(0xFFC9962A)],
+                ),
+                borderRadius: BorderRadius.circular(8.r),
+                border: Border.all(
+                  color: Colors.white.withValues(alpha: 0.6),
+                  width: 1,
+                ),
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.black.withValues(alpha: 0.3),
+                    blurRadius: 10.w,
+                  ),
+                ],
+              ),
+              child: Text(
+                '稀有鱼种',
+                style: TextStyle(
+                  fontSize: 12.sp,
+                  fontWeight: FontWeight.w800,
+                  color: const Color(0xFF4A2E07),
+                ),
+              ),
+            ),
+          ),
           // 底部压暗
           Positioned.fill(
             child: DecoratedBox(

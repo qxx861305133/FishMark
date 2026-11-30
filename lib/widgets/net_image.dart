@@ -47,6 +47,21 @@ class NetImage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // 本地资源直接用 Image.asset（mock 数据可在无网环境稳定展示）
+    final u = url ?? '';
+    if (u.startsWith('assets/')) {
+      return ClipRRect(
+        borderRadius: BorderRadius.circular(borderRadius.w),
+        child: Image.asset(
+          u,
+          width: width,
+          height: height,
+          fit: fit,
+          errorBuilder: (_, _, _) =>
+              NetImagePlaceholder(width: width, height: height),
+        ),
+      );
+    }
     return ClipRRect(
       borderRadius: BorderRadius.circular(borderRadius.w),
       child: CachedNetworkImage(
@@ -58,6 +73,40 @@ class NetImage extends StatelessWidget {
             NetImagePlaceholder(width: width, height: height),
         errorWidget: (_, _, _) =>
             NetImagePlaceholder(width: width, height: height),
+      ),
+    );
+  }
+}
+
+/// @desc 网络头像（加载中/失败时回退为默认头像占位：白底 + 蓝紫用户剪影，对照「默认头像」设计稿）
+class NetAvatar extends StatelessWidget {
+  final String? url;
+  final double size;
+
+  const NetAvatar({super.key, this.url, required this.size});
+
+  static Widget _fallback(double size) => Container(
+        width: size.w,
+        height: size.w,
+        color: Colors.white,
+        alignment: Alignment.center,
+        child: Icon(
+          RemixIcons.user_3_fill,
+          size: size.w * 0.56,
+          color: const Color(0xFFA9BFE8),
+        ),
+      );
+
+  @override
+  Widget build(BuildContext context) {
+    return ClipOval(
+      child: CachedNetworkImage(
+        imageUrl: url ?? Constants.DEFAULT_PLACEHOLDER,
+        width: size.w,
+        height: size.w,
+        fit: BoxFit.cover,
+        placeholder: (_, _) => _fallback(size),
+        errorWidget: (_, _, _) => _fallback(size),
       ),
     );
   }

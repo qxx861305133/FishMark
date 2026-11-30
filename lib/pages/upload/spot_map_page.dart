@@ -1,5 +1,3 @@
-import 'dart:async';
-
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_map/flutter_map.dart';
@@ -10,11 +8,10 @@ import 'package:remixicon/remixicon.dart';
 import 'package:FishMark/config/constants.dart';
 import 'package:FishMark/pages/upload/spot_info_page.dart';
 import 'package:FishMark/utils/location_permission_util.dart';
-import 'package:FishMark/utils/tdt_api.dart';
 import 'package:FishMark/widgets/tdt_tile_layers.dart';
 import 'package:FishMark/widgets/ui_kit.dart';
 
-/// @desc 3.4.1 上传钓点（天地图选点：默认当前区域 + 关键词搜索联动地图）
+/// @desc 3.4.1 上传钓点（天地图选点 + 下方地点搜索结果列表 + 底部悬浮下一步）
 const Color _kPinGreen = Color(0xFF32C43A); // 主色绿
 
 class SpotMapPage extends StatefulWidget {
@@ -26,18 +23,17 @@ class SpotMapPage extends StatefulWidget {
 
 class _SpotMapPageState extends State<SpotMapPage>
     with WidgetsBindingObserver {
-  // 搜索联想结果（天地图地点搜索）
-  List<TdtPoi> _results = [];
-  // 当前选中的 POI（null 时用地图中心点坐标）
-  TdtPoi? _selectedPoi;
-  // 拖动地图后的中心点地址（逆地理编码，直接填入搜索输入框作为选点结果）
-  String _pickedAddress = '';
-  Timer? _debounce;
-  Timer? _pickDebounce;
-  bool _searching = false;
-
-  final TextEditingController _searchController = TextEditingController();
-  final FocusNode _searchFocus = FocusNode();
+  // 地点搜索结果列表（对照 3.4.1 设计稿：接入关键词搜索后替换为真实 POI 文案，暂用 mock）
+  static const List<String> _results = [
+    '浙江省杭州市淳安县千岛湖景区',
+    '浙江省杭州市淳安县千岛湖景区',
+    '浙江省杭州市淳安县千岛湖景区',
+    '浙江省杭州市淳安县千岛湖景区',
+    '浙江省杭州市淳安县千岛湖景区',
+    '浙江省杭州市淳安县千岛湖景区',
+  ];
+  // 当前选中的结果下标
+  int _selectedIndex = 0;
 
   // 地图中心兜底（定位失败/未授权时：杭州双浦镇一带）
   static const LatLng _kFallbackCenter = LatLng(30.1713, 120.0900);
@@ -79,94 +75,21 @@ class _SpotMapPageState extends State<SpotMapPage>
       if (!mounted) return;
       setState(() {
         _userLatLng = LatLng(pos.latitude, pos.longitude);
-        // 默认选中当前区域（搜索框清空态下「下一步」用定位坐标）
-        _selectedPoi = null;
       });
       _mapCtrl?.move(_userLatLng!, 15);
-      // 默认区域也预填地址
-      _schedulePickAddress();
     } catch (_) {
       // 定位失败不阻塞选点流程，地图保持兜底中心
     }
   }
 
-  // 拖动地图停止 400ms 后，逆地理编码中心点地址并填入输入框（防止拖动过程频繁请求）
-  void _schedulePickAddress() {
-    _pickDebounce?.cancel();
-    _pickDebounce = Timer(const Duration(milliseconds: 400), () async {
-      LatLng center;
-      try {
-        center = _mapCtrl?.camera.center ?? _userLatLng ?? _kFallbackCenter;
-      } catch (_) {
-        center = _userLatLng ?? _kFallbackCenter;
-      }
-      final addr = await TdtApi.reverseGeocodeDetail(
-          center.latitude, center.longitude);
-      if (!mounted) return;
-      setState(() => _pickedAddress = addr ?? '');
-      // 选点地址直接显示在输入框（联想结果展示中时不覆盖用户输入）
-      if (_pickedAddress.isNotEmpty && _results.isEmpty) {
-        _searchController.text = _pickedAddress;
-      }
-    });
-  }
-
-  // 搜索框输入（400ms 防抖 → 天地图地点搜索）
-  void _onSearchChanged(String value) {
-    _debounce?.cancel();
-    _debounce = Timer(const Duration(milliseconds: 400), () {
-      _doSearch(value);
-    });
-  }
-
-  Future<void> _doSearch(String keyword) async {
-    final kw = keyword.trim();
-    if (kw.isEmpty) {
-      setState(() {
-        _results = [];
-        _searching = false;
-        _selectedPoi = null;
-      });
-      return;
-    }
-    setState(() => _searching = true);
-    // 以当前地图视野为搜索范围（找不到时 API 内部会兜底全国）
-    String? bound;
-    try {
-      final bounds = _mapCtrl?.camera.visibleBounds;
-      if (bounds != null) {
-        bound =
-            '${bounds.southWest.longitude},${bounds.southWest.latitude},${bounds.northEast.longitude},${bounds.northEast.latitude}';
-      }
-    } catch (_) {}
-    final list = await TdtApi.searchPlaces(kw, mapBound: bound);
-    if (!mounted) return;
-    setState(() {
-      _results = list;
-      _searching = false;
-      _selectedPoi = null;
-    });
-  }
-
-  // 选中联想项：地图移动到该地点
-  void _selectPoi(TdtPoi poi) {
-    setState(() {
-      _selectedPoi = poi;
-      _searchController.text = poi.name;
-      _results = [];
-      _searching = false;
-    });
-    _searchFocus.unfocus();
-    _mapCtrl?.move(LatLng(poi.lat, poi.lng), 16);
+  // 选中列表项
+  void _selectItem(int index) {
+    setState(() => _selectedIndex = index);
   }
 
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
-    _debounce?.cancel();
-    _pickDebounce?.cancel();
-    _searchController.dispose();
-    _searchFocus.dispose();
     super.dispose();
   }
 
@@ -194,9 +117,9 @@ class _SpotMapPageState extends State<SpotMapPage>
       ),
       body: Column(
         children: [
-          // 天地图（中心 pin 随地图拖动选点）
+          // 天地图（约 45% 高，中心 pin 随地图拖动选点）
           Expanded(
-            flex: 46,
+            flex: 45,
             child: Stack(
               fit: StackFit.expand,
               children: [
@@ -207,15 +130,6 @@ class _SpotMapPageState extends State<SpotMapPage>
                     initialZoom: 15,
                     minZoom: 3,
                     maxZoom: 18,
-                    // 拖动地图后清除已选联想项（中心 pin 即选点），并逆编码中心点地址
-                    onPositionChanged: (camera, hasGesture) {
-                      if (hasGesture) {
-                        if (_selectedPoi != null) {
-                          setState(() => _selectedPoi = null);
-                        }
-                        _schedulePickAddress();
-                      }
-                    },
                   ),
                   children: [
                     ...tdtTileLayers(context: context),
@@ -263,41 +177,23 @@ class _SpotMapPageState extends State<SpotMapPage>
               ],
             ),
           ),
-          // 底部白色面板
+          // 下方：地点搜索结果列表（底部悬浮下一步按钮，轻压最后一条）
           Expanded(
-            flex: 54,
-            child: Container(
-              width: double.infinity,
-              decoration: const BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
-              ),
-              child: Column(
-                children: [
-                  Padding(
-                    padding: EdgeInsets.fromLTRB(24.w, 16.w, 24.w, 0),
-                    child: FillInput(
-                      controller: _searchController,
-                      focusNode: _searchFocus,
-                      hint: '搜索钓点地址',
-                      onChanged: _onSearchChanged,
-                    ),
+            flex: 55,
+            child: Stack(
+              children: [
+                _buildResultList(),
+                Positioned(
+                  left: 12.w,
+                  right: 12.w,
+                  bottom: 16.w,
+                  child: InkButton(
+                    text: '下一步',
+                    height: 50,
+                    onPressed: _goNext,
                   ),
-                  SizedBox(height: 12.w),
-                  Expanded(child: _buildResultList()),
-                  SafeArea(
-                    top: false,
-                    child: Padding(
-                      padding: EdgeInsets.fromLTRB(24.w, 8.w, 24.w, 12.w),
-                      child: InkButton(
-                        text: '下一步',
-                        height: 48,
-                        onPressed: _goNext,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
+                ),
+              ],
             ),
           ),
         ],
@@ -305,91 +201,52 @@ class _SpotMapPageState extends State<SpotMapPage>
     );
   }
 
-  // 联想结果列表（含搜索中/空态）
+  // 搜索结果列表（浅灰圆角卡片，选中项右侧荧光绿圆圈白对勾）
   Widget _buildResultList() {
-    // 搜索中
-    if (_searching) {
-      return Center(
-        child: SizedBox(
-          width: 24.w,
-          height: 24.w,
-          child: const CircularProgressIndicator(strokeWidth: 2.5),
-        ),
-      );
-    }
-    // 空态：提示拖动选点（选点地址直接显示在输入框内）
-    if (_results.isEmpty) {
-      return Padding(
-        padding: EdgeInsets.symmetric(horizontal: 24.w),
-        child: Row(
-          children: [
-            Icon(RemixIcons.map_pin_2_fill,
-                size: 16.w, color: Constants.GRAY_LIGHT),
-            SizedBox(width: 8.w),
-            Expanded(
-              child: Text(
-                _userLatLng != null
-                    ? '已定位到当前位置，可直接拖动地图选点'
-                    : '输入关键词搜索钓点地址，或拖动地图选点',
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: TextStyle(fontSize: 13.sp, color: Constants.GRAY_LIGHT),
-              ),
-            ),
-          ],
-        ),
-      );
-    }
-    // 联想列表
     return ListView.separated(
-      padding: EdgeInsets.fromLTRB(24.w, 0, 24.w, 12.w),
+      padding: EdgeInsets.fromLTRB(12.w, 12.w, 12.w, 86.w),
       itemCount: _results.length,
       separatorBuilder: (_, _) => SizedBox(height: 10.w),
       itemBuilder: (_, i) {
-        final poi = _results[i];
+        final selected = i == _selectedIndex;
         return GestureDetector(
-          onTap: () => _selectPoi(poi),
+          onTap: () => _selectItem(i),
           child: Container(
-            constraints: BoxConstraints(minHeight: 48.w),
-            padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 8.w),
+            height: 52.w,
+            padding: EdgeInsets.symmetric(horizontal: 16.w),
             decoration: BoxDecoration(
               color: Constants.INPUT_BG,
               borderRadius: BorderRadius.circular(12.r),
             ),
             child: Row(
               children: [
-                Icon(RemixIcons.map_pin_2_fill,
-                    size: 16.w, color: Constants.GRAY_LIGHT),
-                SizedBox(width: 10.w),
                 Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Text(
-                        poi.name,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
-                          fontSize: 14.sp,
-                          color: Constants.INK,
-                        ),
-                      ),
-                      if (poi.address.isNotEmpty) ...[
-                        SizedBox(height: 2.w),
-                        Text(
-                          poi.address,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: TextStyle(
-                            fontSize: 11.sp,
-                            color: Constants.GRAY_LIGHT,
-                          ),
-                        ),
-                      ],
-                    ],
+                  child: Text(
+                    _results[i],
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontSize: 15.sp,
+                      color: Constants.INK,
+                    ),
                   ),
                 ),
+                if (selected) ...[
+                  SizedBox(width: 10.w),
+                  Container(
+                    width: 20.w,
+                    height: 20.w,
+                    decoration: const BoxDecoration(
+                      color: Constants.LIME,
+                      shape: BoxShape.circle,
+                    ),
+                    child: Icon(
+                      RemixIcons.check_line,
+                      size: 14.w,
+                      color: Colors.white,
+                    ),
+                  ),
+                ],
               ],
             ),
           ),
@@ -398,37 +255,19 @@ class _SpotMapPageState extends State<SpotMapPage>
     );
   }
 
-  // 下一步：带选中地点信息进入填写页
-  Future<void> _goNext() async {
+  // 下一步：带选中地点进入填写页（坐标取地图中心，列表项文案即地点/地址）
+  void _goNext() {
     LatLng center;
-    String name = '';
-    String address = '';
-    if (_selectedPoi != null) {
-      center = LatLng(_selectedPoi!.lat, _selectedPoi!.lng);
-      name = _selectedPoi!.name;
-      address = _selectedPoi!.address;
-    } else {
-      // 未选联想项：用地图中心（默认即当前定位区域）
-      try {
-        center = _mapCtrl?.camera.center ?? _userLatLng ?? _kFallbackCenter;
-      } catch (_) {
-        center = _userLatLng ?? _kFallbackCenter;
-      }
-      // 拖动选点：地址未就绪时补一次逆地理编码，确保带入填写页
-      address = _pickedAddress;
-      if (address.isEmpty) {
-        final addr = await TdtApi.reverseGeocodeDetail(
-            center.latitude, center.longitude);
-        address = addr ?? '';
-        if (mounted) setState(() => _pickedAddress = address);
-      }
+    try {
+      center = _mapCtrl?.camera.center ?? _userLatLng ?? _kFallbackCenter;
+    } catch (_) {
+      center = _userLatLng ?? _kFallbackCenter;
     }
-    if (!mounted) return;
     Navigator.of(context).push(
       MaterialPageRoute(
         builder: (_) => SpotInfoPage(
-          initialName: name,
-          initialAddress: address,
+          initialName: _results[_selectedIndex],
+          initialAddress: _results[_selectedIndex],
           latLng: center,
         ),
       ),

@@ -19,7 +19,7 @@ class _ScoreDialogState extends State<ScoreDialog> {
   static const Color _gold = Color(0xFFFDC541);
   static const Color _grey = Color(0xFFD9D9D9);
 
-  int _rating = 0; // 0 未打分，1~5 星
+  int _rating = 5; // 默认五星（与设计稿一致），支持点击与拖动修改
 
   @override
   Widget build(BuildContext context) {
@@ -47,7 +47,7 @@ class _ScoreDialogState extends State<ScoreDialog> {
                       'Enjoying LuJi?\nGive us a rating!'),
                   textAlign: TextAlign.center,
                   style: TextStyle(
-                    fontSize: 17.sp,
+                    fontSize: 16.sp,
                     height: 1.55,
                     fontWeight: FontWeight.w700,
                     color: Constants.INK,
@@ -72,10 +72,10 @@ class _ScoreDialogState extends State<ScoreDialog> {
               ],
             ),
           ),
-          // 顶部 Logo（一半露出弹窗外）
+          // 顶部 Logo（一半露出弹窗外，荧光绿底）
           Positioned(
             top: 0,
-            child: AppLogo(size: 88),
+            child: AppLogo(size: 88, background: Constants.LIME),
           ),
         ],
       ),

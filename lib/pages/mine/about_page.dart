@@ -7,67 +7,122 @@ import 'package:FishMark/config/constants.dart';
 import 'package:FishMark/config/global.dart';
 import 'package:FishMark/pages/auth/agreement_page.dart';
 import 'package:FishMark/pages/mine/version_update_dialog.dart';
-import 'package:FishMark/widgets/ui_kit.dart';
 
-/// @desc 5.3.6 关于路记（设计稿暂缺，简洁样式 mock）
+/// @desc 5.3.7 关于路记（整页水面照片背景 + Logo + 深色操作卡）
 class AboutPage extends StatelessWidget {
   const AboutPage({super.key});
 
   @override
   Widget build(BuildContext context) {
     return AnnotatedRegion<SystemUiOverlayStyle>(
-      value: SystemUiOverlayStyle.dark,
+      value: SystemUiOverlayStyle.light,
       child: Scaffold(
-        backgroundColor: Constants.INPUT_BG,
-        appBar: _buildAppBar(context),
-        body: ListView(
-          padding: EdgeInsets.fromLTRB(16.w, 17.w, 16.w, 40.w),
+        backgroundColor: Colors.black,
+        body: Stack(
           children: [
-            SizedBox(height: 36.w),
-            // Logo + 名称 + Slogan + 版本
-            Center(child: AppLogo(size: 96)),
-            SizedBox(height: 16.w),
-            Center(
-              child: Text(
-                Constants.APP_NAME,
-                style: TextStyle(
-                  fontSize: 20.sp,
-                  fontWeight: FontWeight.w700,
-                  color: Constants.INK,
-                ),
+            // 整页背景照片（蓝色水面，对照设计稿）
+            Positioned.fill(
+              child: Image.asset(
+                'assets/images/water_bg.png',
+                fit: BoxFit.cover,
+                errorBuilder: (_, _, _) => const SizedBox(),
               ),
             ),
-            SizedBox(height: 6.w),
-            Center(
-              child: Text(
-                Constants.APP_SLOGAN,
-                style: TextStyle(fontSize: 13.sp, color: Constants.GRAY),
-              ),
-            ),
-            SizedBox(height: 10.w),
-            Center(
+            // 轻微压暗，保证白色文字可读
+            Positioned.fill(
               child: Container(
-                padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 4.w),
-                decoration: BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.circular(12.r),
-                ),
-                child: Text(
-                  Global.t('版本 2.1.1', 'Version 2.1.1'),
-                  style: TextStyle(fontSize: 12.sp, color: Constants.GRAY),
-                ),
+                color: Colors.black.withValues(alpha: 0.18),
               ),
             ),
-            SizedBox(height: 32.w),
-            // 协议入口 + 检查更新
-            _buildGroup(context),
-            SizedBox(height: 32.w),
-            // 备案号
-            Center(
-              child: Text(
-                'APP备案号 浙ICP备2023004716号',
-                style: TextStyle(
-                    fontSize: 12.5.sp, color: Constants.GRAY_LIGHT),
+            // 内容
+            SafeArea(
+              bottom: false,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  // 顶部导航：白色返回 + 居中标题
+                  SizedBox(
+                    height: 44.w,
+                    child: Stack(
+                      alignment: Alignment.center,
+                      children: [
+                        Text(
+                          Global.t('关于路记', 'About'),
+                          style: TextStyle(
+                            fontSize: 15.sp,
+                            fontWeight: FontWeight.w600,
+                            color: Colors.white,
+                          ),
+                        ),
+                        Positioned(
+                          left: 12.w,
+                          child: IconButton(
+                            onPressed: () => Navigator.of(context).maybePop(),
+                            icon: Icon(RemixIcons.arrow_left_s_line,
+                                size: 26.w, color: Colors.white),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  // Logo：白色圆角方形 + 黑熊钓鱼图案（对照设计稿）
+                  SizedBox(height: 64.w),
+                  Center(
+                    child: Container(
+                      width: 96.w,
+                      height: 96.w,
+                      padding: EdgeInsets.all(8.w),
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        borderRadius: BorderRadius.circular(24.r),
+                      ),
+                      child: Image.asset(
+                        'assets/logo/logo_bear.png',
+                        fit: BoxFit.contain,
+                      ),
+                    ),
+                  ),
+                  SizedBox(height: 20.w),
+                  Center(
+                    child: Text(
+                      Constants.APP_NAME,
+                      style: TextStyle(
+                        fontSize: 24.sp,
+                        fontWeight: FontWeight.w800,
+                        color: Colors.white,
+                      ),
+                    ),
+                  ),
+                  SizedBox(height: 10.w),
+                  Center(
+                    child: Text(
+                      Global.t('记录每一次出钓 · 遇见更大的水域',
+                          'Record every trip · Meet bigger waters'),
+                      style: TextStyle(
+                        fontSize: 12.sp,
+                        color: Colors.white.withValues(alpha: 0.65),
+                      ),
+                    ),
+                  ),
+                  const Spacer(),
+                  // 深色半透明操作卡
+                  Padding(
+                    padding: EdgeInsets.symmetric(horizontal: 16.w),
+                    child: _buildActionCard(context),
+                  ),
+                  SizedBox(height: 40.w),
+                  // 备案号
+                  Center(
+                    child: Text(
+                      'APP备案号 浙ICP备2023004716号',
+                      style: TextStyle(
+                        fontSize: 12.5.sp,
+                        color: Colors.white.withValues(alpha: 0.55),
+                      ),
+                    ),
+                  ),
+                  SizedBox(height: 20.w),
+                ],
               ),
             ),
           ],
@@ -76,96 +131,45 @@ class AboutPage extends StatelessWidget {
     );
   }
 
-  // 顶部导航
-  PreferredSizeWidget _buildAppBar(BuildContext context) {
-    final double statusBar = MediaQuery.of(context).padding.top;
-    return PreferredSize(
-      preferredSize: Size.fromHeight(statusBar + 44.w),
-      child: Container(
-        color: Colors.white,
-        child: SafeArea(
-          bottom: false,
-          child: SizedBox(
-            height: 44.w,
-            child: Stack(
-              alignment: Alignment.center,
-              children: [
-                Text(
-                  Global.t('关于路记', 'About'),
-                  style: TextStyle(
-                    fontSize: 17.sp,
-                    fontWeight: FontWeight.w700,
-                    color: Constants.INK,
-                  ),
-                ),
-                Positioned(
-                  left: 10.w,
-                  child: IconButton(
-                    onPressed: () => Navigator.of(context).maybePop(),
-                    icon: Icon(RemixIcons.arrow_left_s_line,
-                        size: 26.w, color: Constants.INK),
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ),
+  // 深色半透明操作卡：检测更新 / 服务协议
+  Widget _buildActionCard(BuildContext context) {
+    return Container(
+      decoration: BoxDecoration(
+        color: Colors.black.withValues(alpha: 0.72),
+        borderRadius: BorderRadius.circular(14.r),
       ),
-    );
-  }
-
-  Widget _buildGroup(BuildContext context) {
-    final rows = <(String, VoidCallback)>[
-      (
-        Global.t('用户协议', 'User Agreement'),
-        () => AgreementPage.show(context, title: '用户协议'),
-      ),
-      (
-        Global.t('隐私政策', 'Privacy Policy'),
-        () => AgreementPage.show(context, title: '隐私政策'),
-      ),
-      (
-        Global.t('个人信息收集清单', 'Personal Info List'),
-        () => AgreementPage.show(context, title: '个人信息收集清单'),
-      ),
-      (
-        Global.t('检查更新', 'Check Updates'),
-        () => showDialog(
+      child: Column(
+        children: [
+          _buildRow(
+            Global.t('检测更新', 'Check Updates'),
+            Global.t('版本号 2.1.1', 'Version 2.1.1'),
+            onTap: () => showDialog(
               context: context,
               barrierColor: Colors.black54,
               builder: (_) => const VersionUpdateDialog(),
             ),
-      ),
-    ];
-    return Container(
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(16.r),
-      ),
-      child: Column(
-        children: List.generate(rows.length, (index) {
-          return Column(
-            children: [
-              _buildRow(rows[index].$1, rows[index].$2),
-              if (index != rows.length - 1)
-                Container(
-                  margin: EdgeInsets.only(left: 14.w),
-                  height: 0.5.w,
-                  color: const Color(0xFFEFEFEF),
-                ),
-            ],
-          );
-        }),
+          ),
+          Container(
+            margin: EdgeInsets.only(left: 16.w),
+            height: 0.5.w,
+            color: Colors.white.withValues(alpha: 0.14),
+          ),
+          _buildRow(
+            Global.t('服务协议', 'Terms of Service'),
+            null,
+            onTap: () => AgreementPage.show(context, title: '用户协议'),
+          ),
+        ],
       ),
     );
   }
 
-  Widget _buildRow(String label, VoidCallback onTap) {
+  Widget _buildRow(String label, String? value, {VoidCallback? onTap}) {
     return InkWell(
       onTap: onTap,
       child: Container(
         height: 52.w,
-        padding: EdgeInsets.symmetric(horizontal: 14.w),
+        padding: EdgeInsets.symmetric(horizontal: 16.w),
         child: Row(
           children: [
             Expanded(
@@ -174,12 +178,25 @@ class AboutPage extends StatelessWidget {
                 style: TextStyle(
                   fontSize: 15.sp,
                   fontWeight: FontWeight.w500,
-                  color: Constants.INK,
+                  color: Colors.white,
                 ),
               ),
             ),
-            Icon(RemixIcons.arrow_right_s_line,
-                size: 20.w, color: const Color(0xFFB8BCC4)),
+            if (value != null) ...[
+              Text(
+                value,
+                style: TextStyle(
+                  fontSize: 12.5.sp,
+                  color: Colors.white.withValues(alpha: 0.70),
+                ),
+              ),
+              SizedBox(width: 6.w),
+            ],
+            Icon(
+              RemixIcons.arrow_right_s_line,
+              size: 20.w,
+              color: Colors.white.withValues(alpha: 0.70),
+            ),
           ],
         ),
       ),

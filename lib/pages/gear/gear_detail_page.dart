@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:fluttertoast/fluttertoast.dart';
+import 'package:FishMark/pages/gear/gear_combo_add_page.dart';
 import 'package:remixicon/remixicon.dart';
 
 import 'package:FishMark/config/constants.dart';
@@ -63,14 +63,15 @@ class _GearDetailPageState extends State<GearDetailPage> {
                             Container(
                               width: double.infinity,
                               padding: EdgeInsets.symmetric(
-                                  horizontal: 40.w, vertical: 8.w),
+                                  horizontal: 24.w, vertical: 8.w),
                               child: NetImage(
                                 url: gear.image,
                                 width: double.infinity,
-                                height: 220.w,
-                                borderRadius: 12,
+                                height: 250.w,
+                                fit: BoxFit.contain,
                               ),
                             ),
+                            SizedBox(height: 8.w),
                             // 标题 + 状态
                             Padding(
                               padding: EdgeInsets.symmetric(horizontal: 16.w),
@@ -80,7 +81,7 @@ class _GearDetailPageState extends State<GearDetailPage> {
                                   Text(
                                     gear.detailName ?? gear.name,
                                     style: TextStyle(
-                                      fontSize: 22.sp,
+                                      fontSize: 18.sp,
                                       fontWeight: FontWeight.w700,
                                       color: Constants.INK,
                                     ),
@@ -110,6 +111,9 @@ class _GearDetailPageState extends State<GearDetailPage> {
                               ),
                             ),
                             SizedBox(height: 16.w),
+                            // 深色统计条：渔获总数 / 渔获总重 / 使用次数
+                            _darkStatsBar(),
+                            SizedBox(height: 16.w),
                             // 规格参数（2 行 x 3 列）
                             Padding(
                               padding: EdgeInsets.symmetric(horizontal: 16.w),
@@ -132,23 +136,7 @@ class _GearDetailPageState extends State<GearDetailPage> {
                                 ],
                               ),
                             ),
-                            SizedBox(height: 24.w),
-                            // 使用记录
-                            Padding(
-                              padding:
-                                  EdgeInsets.symmetric(horizontal: 16.w),
-                              child: Text(
-                                '使用记录',
-                                style: TextStyle(
-                                  fontSize: 16.sp,
-                                  fontWeight: FontWeight.w700,
-                                  color: Constants.INK,
-                                ),
-                              ),
-                            ),
-                            SizedBox(height: 16.w),
-                            _statsRow(),
-                            SizedBox(height: 16.w),
+                            SizedBox(height: 20.w),
                             // 鱼获照片
                             Padding(
                               padding:
@@ -160,13 +148,13 @@ class _GearDetailPageState extends State<GearDetailPage> {
                                   for (final url in GearData.recordPhotos)
                                     NetImage(
                                       url: url,
-                                      width: 82.w,
-                                      height: 58.w,
+                                      width: 84.w,
+                                      height: 84.w,
                                       borderRadius: 8,
                                     ),
                                   Container(
-                                    width: 82.w,
-                                    height: 58.w,
+                                    width: 84.w,
+                                    height: 84.w,
                                     alignment: Alignment.center,
                                     decoration: BoxDecoration(
                                       color: Constants.INPUT_BG,
@@ -176,7 +164,7 @@ class _GearDetailPageState extends State<GearDetailPage> {
                                     child: Text(
                                       GearData.detailMoreCount,
                                       style: TextStyle(
-                                        fontSize: 15.sp,
+                                        fontSize: 16.sp,
                                         fontWeight: FontWeight.w600,
                                         color: kGearChipText,
                                       ),
@@ -193,9 +181,9 @@ class _GearDetailPageState extends State<GearDetailPage> {
                               child: Text(
                                 GearData.detailNote,
                                 style: TextStyle(
-                                  fontSize: 14.sp,
+                                  fontSize: 13.sp,
                                   height: 1.6,
-                                  color: Constants.INK,
+                                  color: Constants.GRAY,
                                 ),
                               ),
                             ),
@@ -243,7 +231,16 @@ class _GearDetailPageState extends State<GearDetailPage> {
                       child: InkButton(
                         text: '加入组合',
                         height: 48,
-                        onPressed: () => Fluttertoast.showToast(msg: '演示环境暂不支持'),
+                        // 进入新建组合页，并预填当前装备
+                        onPressed: () {
+                          Navigator.of(context).push(
+                            MaterialPageRoute(
+                              builder: (_) => GearComboAddPage(
+                                initialGears: [_gear],
+                              ),
+                            ),
+                          );
+                        },
                       ),
                     ),
                   ],
@@ -257,29 +254,87 @@ class _GearDetailPageState extends State<GearDetailPage> {
     );
   }
 
-  /// 规格卡片
+  /// 4.2.1 深色统计条：渔获总数 128 / 渔获总重 84.56 / 使用次数 25
+  Widget _darkStatsBar() {
+    final stats = [
+      (icon: RemixIcons.trophy_fill, label: '渔获总数', value: GearData.detailCaughtTotal),
+      (icon: RemixIcons.shopping_bag_3_fill, label: '渔获总重', value: GearData.detailTotalWeight),
+      (icon: RemixIcons.medal_fill, label: '使用次数', value: GearData.detailUseCount),
+    ];
+    return Container(
+      height: 84.w,
+      margin: EdgeInsets.symmetric(horizontal: 16.w),
+      decoration: BoxDecoration(
+        gradient: const LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [Color(0xFF3D3D3D), Color(0xFF0C0C0C)],
+        ),
+        borderRadius: BorderRadius.circular(12.r),
+      ),
+      child: Row(
+        children: [
+          for (int i = 0; i < stats.length; i++) ...[
+            if (i > 0)
+              Container(
+                width: 0.5.w,
+                height: 40.w,
+                color: Colors.white.withValues(alpha: 0.16),
+              ),
+            Expanded(
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Icon(stats[i].icon, size: 16.w, color: Constants.LIME),
+                  SizedBox(height: 5.w),
+                  Text(
+                    stats[i].value,
+                    style: TextStyle(
+                      fontSize: 19.sp,
+                      height: 1.1,
+                      fontWeight: FontWeight.w800,
+                      fontStyle: FontStyle.italic,
+                      color: Colors.white,
+                    ),
+                  ),
+                  SizedBox(height: 4.w),
+                  Text(
+                    stats[i].label,
+                    style: TextStyle(
+                      fontSize: 11.sp,
+                      color: kGearStatLabel,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+
+  /// 规格卡片（label 左 value 右同行，对照设计稿）
   Widget _specCard(MockGearSpec spec) {
     return Container(
-      height: 60.w,
+      height: 44.w,
       padding: EdgeInsets.symmetric(horizontal: 12.w),
       alignment: Alignment.centerLeft,
       decoration: BoxDecoration(
         color: Constants.INPUT_BG,
-        borderRadius: BorderRadius.circular(12.r),
+        borderRadius: BorderRadius.circular(8.r),
       ),
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        crossAxisAlignment: CrossAxisAlignment.start,
+      child: Row(
         children: [
           Text(
             spec.label,
             style: TextStyle(fontSize: 12.sp, color: kGearSpecLabel),
           ),
-          SizedBox(height: 5.w),
+          const Spacer(),
           Text(
             spec.value,
             style: TextStyle(
-              fontSize: 17.sp,
+              fontSize: 13.sp,
               fontWeight: FontWeight.w700,
               color: Constants.INK,
             ),
@@ -288,49 +343,4 @@ class _GearDetailPageState extends State<GearDetailPage> {
       ),
     );
   }
-
-  /// 关联鱼获 / 最近使用 统计
-  Widget _statsRow() {
-    return Padding(
-      padding: EdgeInsets.symmetric(horizontal: 16.w),
-      child: Row(
-        children: [
-          Expanded(
-            child: _stat(RemixIcons.anchor_line, '关联鱼获',
-                GearData.detailFishCount),
-          ),
-          Container(width: 1, height: 36.w, color: Constants.BORDER),
-          Expanded(
-            child: _stat(RemixIcons.history_line, '最近使用',
-                GearData.detailLastUsed),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _stat(IconData icon, String label, String value) {
-    return Column(
-      children: [
-        Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Icon(icon, size: 16.w, color: Constants.INK),
-            SizedBox(width: 6.w),
-            Text(label, style: TextStyle(fontSize: 13.sp, color: Constants.GRAY)),
-          ],
-        ),
-        SizedBox(height: 8.w),
-        Text(
-          value,
-          style: TextStyle(
-            fontSize: 18.sp,
-            fontWeight: FontWeight.w700,
-            color: Constants.INK,
-          ),
-        ),
-      ],
-    );
-  }
 }
-

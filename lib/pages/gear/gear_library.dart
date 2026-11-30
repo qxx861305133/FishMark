@@ -5,12 +5,13 @@ import 'package:fluttertoast/fluttertoast.dart';
 import 'package:FishMark/config/constants.dart';
 import 'package:FishMark/config/log_util.dart';
 import 'package:FishMark/http/api.dart';
+import 'package:FishMark/mock/gear_data.dart';
 import 'package:FishMark/models/gear.dart';
-import 'package:FishMark/pages/upload/gear_upload.dart';
+import 'package:FishMark/pages/gear/gear_page.dart';
 import 'package:FishMark/widgets/empty_widget.dart';
 import 'package:FishMark/widgets/net_image.dart';
 
-/// @desc 装备库页：分类Tab + 装备列表 + 组合
+/// @desc 4.1.1 装备大厅：顶部大图 + 官方推荐装备 + 推荐组合
 class GearLibraryPage extends StatefulWidget {
   const GearLibraryPage({super.key});
 
@@ -22,17 +23,6 @@ class _GearLibraryPageState extends State<GearLibraryPage> {
   final List<Gear> _gears = [];
   final List<Map<String, dynamic>> _combos = [];
   bool _loading = true;
-  // 当前分类
-  String _category = 'all';
-
-  static const Map<String, String> _categoryMap = {
-    'all': '全部',
-    'rod': '路亚竿',
-    'reel': '渔轮',
-    'line': '鱼线',
-    'lure': '拟饵',
-    'accessory': '配件',
-  };
 
   @override
   void initState() {
@@ -87,220 +77,309 @@ class _GearLibraryPageState extends State<GearLibraryPage> {
     }
   }
 
-  // 当前分类下的装备
-  List<Gear> get _filteredGears {
-    if (_category == 'all') return _gears;
-    return _gears.where((gear) => gear.category == _category).toList();
+  /// 官方推荐装备：接口数据优先，空则回退 Mock
+  List<({String name, String image})> get _recommends {
+    if (_gears.isNotEmpty) {
+      return _gears.take(3).map((g) {
+        final name = '${g.brand ?? ''} ${g.model ?? ''}'.trim();
+        return (
+          name: name.isEmpty ? '装备' : name,
+          image: (g.images != null && g.images!.isNotEmpty) ? g.images!.first : '',
+        );
+      }).toList();
+    }
+    return GearData.comboCandidates
+        .take(3)
+        .map((g) => (name: g.name, image: g.image))
+        .toList();
+  }
+
+  /// 推荐组合：接口数据优先，空则回退 Mock
+  List<({String name, String desc, String cover, int users})> get _hallCombos {
+    if (_combos.isNotEmpty) {
+      return _combos.map((c) {
+        final cover = (c['cover'] ?? c['image'] ?? '') as String;
+        final users = c['user_count'] is int ? c['user_count'] as int : 0;
+        return (
+          name: (c['name'] ?? '未命名组合') as String,
+          desc: (c['description'] ?? '') as String,
+          cover: cover,
+          users: users,
+        );
+      }).toList();
+    }
+    return GearData.combos
+        .map((c) => (name: c.name, desc: c.desc, cover: c.cover, users: c.users))
+        .toList();
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Constants.BG_COLOR,
-      appBar: AppBar(
-        backgroundColor: Colors.white,
-        elevation: 0,
-        title: Text('装备库', style: TextStyle(fontSize: 34.sp)),
-        actions: [
-          TextButton(
-            onPressed: () async {
-              await Navigator.of(context).push(
-                MaterialPageRoute(builder: (_) => const GearUploadPage()),
-              );
-              _loadGears();
-            },
-            child: Text(
-              '+ 添加',
-              style: TextStyle(
-                fontSize: 28.sp,
-                color: Constants.PRIMARY_COLOR,
+      backgroundColor: Colors.white,
+      body: _loading
+          ? const Center(child: CircularProgressIndicator())
+          : _body(),
+    );
+  }
+
+  Widget _body() {
+    return SingleChildScrollView(
+      padding: EdgeInsets.only(bottom: 110.w),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          _hero(),
+          // 官方推荐三卡：上移覆盖照片底部 24，随页面滚动（对照设计稿）
+          Transform.translate(
+            offset: Offset(0, -24.w),
+            child: Padding(
+              padding: EdgeInsets.symmetric(horizontal: 16.w),
+              child: Row(
+                children: [
+                  for (int i = 0; i < _recommends.length; i++) ...[
+                    if (i > 0) SizedBox(width: 10.w),
+                    Expanded(child: _recommendCard(_recommends[i])),
+                  ],
+                ],
+              ),
+            ),
+          ),
+          SizedBox(height: 2.w),
+          // 推荐组合（两列网格）
+          Padding(
+            padding: EdgeInsets.symmetric(horizontal: 16.w),
+            child: _hallCombos.isEmpty
+                ? const EmptyWidget(
+                    text: '暂无推荐组合', icon: Icons.category_outlined)
+                : _comboGrid(),
+          ),
+        ],
+      ),
+    );
+  }
+
+  /// 顶部大图 + 「我的装备」入口
+  Widget _hero() {
+    return SizedBox(
+      width: double.infinity,
+      height: 282.w,
+      child: Stack(
+        fit: StackFit.expand,
+        children: [
+          NetImage(url: GearData.hallHero, fit: BoxFit.cover),
+          // 状态栏下方右上角「我的装备」荧光绿胶囊
+          Positioned(
+            top: MediaQuery.of(context).padding.top + 10.w,
+            right: 16.w,
+            child: GestureDetector(
+              onTap: () => Navigator.of(context).push(
+                MaterialPageRoute(builder: (_) => const GearPage()),
+              ),
+              child: Container(
+                height: 34.w,
+                padding: EdgeInsets.symmetric(horizontal: 14.w),
+                alignment: Alignment.center,
+                decoration: BoxDecoration(
+                  color: Constants.LIME,
+                  borderRadius: BorderRadius.circular(17.r),
+                  boxShadow: [
+                    BoxShadow(
+                      color: Constants.INK.withValues(alpha: 0.25),
+                      blurRadius: 8.w,
+                      offset: Offset(0, 2.w),
+                    ),
+                  ],
+                ),
+                child: Text(
+                  '我的装备',
+                  style: TextStyle(
+                    fontSize: 13.sp,
+                    fontWeight: FontWeight.w600,
+                    color: Constants.INK,
+                  ),
+                ),
               ),
             ),
           ),
         ],
       ),
-      body: _loading
-          ? const Center(child: CircularProgressIndicator())
-          : Column(
-              children: [
-                // 分类Tab
-                Container(
-                  color: Colors.white,
-                  padding: EdgeInsets.fromLTRB(32.w, 0, 32.w, 24.w),
-                  child: SizedBox(
-                    height: 72.w,
-                    child: ListView(
-                      scrollDirection: Axis.horizontal,
-                      children: _categoryMap.entries.map((entry) {
-                        final selected = _category == entry.key;
-                        return Padding(
-                          padding: EdgeInsets.only(right: 16.w),
-                          child: ChoiceChip(
-                            label: Text(entry.value),
-                            selected: selected,
-                            selectedColor: Constants.PRIMARY_COLOR,
-                            backgroundColor: Constants.BG_COLOR,
-                            labelStyle: TextStyle(
-                              fontSize: 26.sp,
-                              color: selected
-                                  ? Colors.white
-                                  : Constants.TEXT_SECONDARY_COLOR,
-                            ),
-                            showCheckmark: false,
-                            onSelected: (_) =>
-                                setState(() => _category = entry.key),
-                          ),
-                        );
-                      }).toList(),
-                    ),
-                  ),
-                ),
-                // 装备列表
-                Expanded(
-                  child: _filteredGears.isEmpty && _combos.isEmpty
-                      ? const EmptyWidget(text: '装备库还是空的，添加第一件装备吧',
-                          icon: Icons.build_outlined)
-                      : ListView(
-                          padding: EdgeInsets.fromLTRB(
-                              32.w, 24.w, 32.w, 160.w),
-                          children: [
-                            if (_filteredGears.isNotEmpty) ...[
-                              ..._filteredGears.map(_buildGearCard),
-                              SizedBox(height: 32.w),
-                            ],
-                            // 装备组合
-                            if (_combos.isNotEmpty) ...[
-                              Text(
-                                '我的装备组合',
-                                style: TextStyle(
-                                  fontSize: 30.sp,
-                                  fontWeight: FontWeight.w600,
-                                ),
-                              ),
-                              SizedBox(height: 16.w),
-                              ..._combos.map(_buildComboCard),
-                            ],
-                          ],
-                        ),
-                ),
-              ],
-            ),
     );
   }
 
-  // 装备卡片
-  Widget _buildGearCard(Gear gear) {
-    return Container(
-      margin: EdgeInsets.only(bottom: 24.w),
-      padding: EdgeInsets.all(24.w),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(24.w),
-      ),
-      child: Row(
-        children: [
-          NetImage(
-            url: (gear.images != null && gear.images!.isNotEmpty)
-                ? gear.images!.first
-                : null,
-            width: 140.w,
-            height: 140.w,
-            borderRadius: 16.w,
-          ),
-          SizedBox(width: 24.w),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  '${gear.brand ?? ''} ${gear.model ?? ''}'.trim(),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    fontSize: 30.sp,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-                SizedBox(height: 8.w),
-                Text(
-                  _categoryMap[gear.category] ?? '装备',
-                  style: TextStyle(
-                    fontSize: 24.sp,
-                    color: Constants.TEXT_LIGHT_COLOR,
-                  ),
-                ),
-                SizedBox(height: 8.w),
-                Row(
-                  children: [
-                    if (gear.price != null)
-                      Text(
-                        '¥${gear.price}',
-                        style: TextStyle(
-                          fontSize: 26.sp,
-                          color: Constants.HIGHLIGHT_COLOR,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                    SizedBox(width: 24.w),
-                    Text(
-                      '使用${gear.usage_count ?? 0}次 · 渔获${gear.catch_count ?? 0}尾',
-                      style: TextStyle(
-                        fontSize: 22.sp,
-                        color: Constants.TEXT_LIGHT_COLOR,
-                      ),
-                    ),
-                  ],
-                ),
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  // 组合卡片
-  Widget _buildComboCard(Map<String, dynamic> combo) {
+  /// 官方推荐装备卡（深色卡 + 白圈商品图，覆盖在照片下部）
+  Widget _recommendCard(({String name, String image}) item) {
     return GestureDetector(
-      onTap: () {
-        Fluttertoast.showToast(msg: '组合详情开发中');
-      },
+      behavior: HitTestBehavior.opaque,
+      onTap: () => Fluttertoast.showToast(msg: '演示数据，敬请期待'),
       child: Container(
-        margin: EdgeInsets.only(bottom: 24.w),
-        padding: EdgeInsets.all(24.w),
+        height: 160.w,
+        padding: EdgeInsets.symmetric(vertical: 12.w, horizontal: 8.w),
         decoration: BoxDecoration(
-          color: Constants.PRIMARY_COLOR.withValues(alpha: 0.06),
-          borderRadius: BorderRadius.circular(24.w),
+          gradient: const LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: [Color(0xFF3D3D3D), Color(0xFF0C0C0C)],
+          ),
+          borderRadius: BorderRadius.circular(16.r),
         ),
-        child: Row(
+        child: Column(
           children: [
-            Icon(Icons.category_outlined,
-                size: 48.w, color: Constants.PRIMARY_COLOR),
-            SizedBox(width: 24.w),
+            Container(
+              width: 64.w,
+              height: 64.w,
+              padding: EdgeInsets.all(4.w),
+              decoration: const BoxDecoration(
+                color: Colors.white,
+                shape: BoxShape.circle,
+              ),
+              child: NetImage(url: item.image, borderRadius: 99),
+            ),
+            SizedBox(height: 8.w),
             Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    combo['name'] ?? '未命名组合',
-                    style: TextStyle(
-                      fontSize: 28.sp,
-                      fontWeight: FontWeight.w600,
+              child: Text(
+                item.name,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  fontSize: 13.sp,
+                  height: 1.2,
+                  fontWeight: FontWeight.w700,
+                  color: Colors.white,
+                ),
+              ),
+            ),
+            Text(
+              '官方推荐',
+              style: TextStyle(
+                fontSize: 12.sp,
+                height: 1.2,
+                fontWeight: FontWeight.w600,
+                // 金色（对照设计稿）
+                color: const Color(0xFFEDBB4E),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  /// 推荐组合两列网格（固定卡高 320，避免内容参差）
+  Widget _comboGrid() {
+    return GridView.builder(
+      shrinkWrap: true,
+      physics: const NeverScrollableScrollPhysics(),
+      padding: EdgeInsets.zero,
+      gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+        crossAxisCount: 2,
+        mainAxisSpacing: 16.w,
+        crossAxisSpacing: 12.w,
+        mainAxisExtent: 320.w,
+      ),
+      itemCount: _hallCombos.length,
+      itemBuilder: (context, i) => _hallComboCard(_hallCombos[i]),
+    );
+  }
+
+  /// 组合卡片（封面通栏 + 标题/常用badge + 描述 + 装备缩略图 + 使用人数）
+  Widget _hallComboCard(
+      ({String name, String desc, String cover, int users}) combo) {
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: () => Fluttertoast.showToast(msg: '演示数据，敬请期待'),
+      child: Container(
+        clipBehavior: Clip.antiAlias,
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(12.r),
+          border: Border.all(color: Constants.BORDER, width: 0.5.w),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            NetImage(url: combo.cover, height: 118.w, width: double.infinity),
+            Expanded(
+              child: Padding(
+                padding: EdgeInsets.all(10.w),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    // 标题 + 「常用」badge（浅黄绿底，对照设计稿）
+                    Row(
+                      children: [
+                        Expanded(
+                          child: Text(
+                            combo.name,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              fontSize: 14.sp,
+                              fontWeight: FontWeight.w700,
+                              color: Constants.INK,
+                            ),
+                          ),
+                        ),
+                        SizedBox(width: 6.w),
+                        Container(
+                          height: 20.w,
+                          padding: EdgeInsets.symmetric(horizontal: 8.w),
+                          alignment: Alignment.center,
+                          decoration: BoxDecoration(
+                            color: const Color(0xFFE8FFB8),
+                            borderRadius: BorderRadius.circular(6.r),
+                          ),
+                          child: Text(
+                            '常用',
+                            style: TextStyle(
+                              fontSize: 10.sp,
+                              fontWeight: FontWeight.w600,
+                              color: const Color(0xFF4A5D23),
+                            ),
+                          ),
+                        ),
+                      ],
                     ),
-                  ),
-                  if (combo['description'] != null) ...[
-                    SizedBox(height: 8.w),
+                    SizedBox(height: 6.w),
                     Text(
-                      combo['description'],
-                      maxLines: 1,
+                      combo.desc,
+                      maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
-                        fontSize: 24.sp,
-                        color: Constants.TEXT_SECONDARY_COLOR,
+                        fontSize: 12.sp,
+                        height: 1.4,
+                        color: Constants.GRAY,
+                      ),
+                    ),
+                    SizedBox(height: 10.w),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        for (final gear in GearData.comboCandidates.take(3))
+                          NetImage(
+                            url: gear.image,
+                            width: 44.w,
+                            height: 44.w,
+                            borderRadius: 8,
+                          ),
+                      ],
+                    ),
+                    const Spacer(),
+                    Divider(height: 0.5, thickness: 0.5, color: Constants.BORDER),
+                    SizedBox(height: 8.w),
+                    Center(
+                      child: Text(
+                        '${combo.users}位钓友正在使用',
+                        style: TextStyle(
+                          fontSize: 13.sp,
+                          // 灰绿色（对照设计稿）
+                          color: const Color(0xFF8FA07A),
+                        ),
                       ),
                     ),
                   ],
-                ],
+                ),
               ),
             ),
           ],
