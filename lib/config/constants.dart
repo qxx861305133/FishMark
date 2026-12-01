@@ -80,6 +80,8 @@ class Constants {
   static const Color WARNING_COLOR = Color.fromRGBO(190, 120, 20, 1.0);
   // 禁用或为空颜色
   static const Color DISABLED_COLOR = Color.fromRGBO(0, 0, 0, 0.2);
+  // 地图点赞svg背景
+  static const Color MAP_LIKE_BG = Color.fromRGBO(255, 242, 217, 1);
 
   // 勋章稀有度颜色：普通/稀有/史诗/传说
   static const Map<String, Color> MEDAL_RARITY_COLORS = {

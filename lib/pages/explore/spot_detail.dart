@@ -6,6 +6,7 @@ import 'package:flutter_map/flutter_map.dart';
 import 'package:fluttertoast/fluttertoast.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:remixicon/remixicon.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 
 import 'package:FishMark/config/constants.dart';
 import 'package:FishMark/config/log_util.dart';
@@ -615,8 +616,8 @@ class _PawButton extends StatelessWidget {
   Widget build(BuildContext context) {
     return GestureDetector(
       onTap: onTap,
-      child: Image.asset(
-        'assets/icons/paw_badge.png',
+      child: SvgPicture.asset(
+        'assets/icons/paw_badge.svg',
         width: size,
         height: size,
         fit: BoxFit.contain,

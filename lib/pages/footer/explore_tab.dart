@@ -7,6 +7,7 @@ import 'package:geolocator/geolocator.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:provider/provider.dart';
 import 'package:remixicon/remixicon.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 
 import 'package:FishMark/config/constants.dart';
 import 'package:FishMark/mock/explore_data.dart';
@@ -132,7 +133,9 @@ class _ExploreTabState extends State<ExploreTab> with WidgetsBindingObserver {
                       angle: -0.14,
                       child: Container(
                         padding: EdgeInsets.symmetric(
-                            horizontal: 6.w, vertical: 2.w),
+                          horizontal: 6.w,
+                          vertical: 2.w,
+                        ),
                         decoration: BoxDecoration(
                           color: _kCardDark,
                           borderRadius: BorderRadius.circular(3.r),
@@ -154,10 +157,10 @@ class _ExploreTabState extends State<ExploreTab> with WidgetsBindingObserver {
                   Positioned(
                     right: -3.w,
                     bottom: -3.w,
-                    child: Image.asset(
-                      'assets/icons/paw_badge.png',
-                      width: 26.w,
-                      height: 26.w,
+                    child: SvgPicture.asset(
+                      'assets/icons/paw_badge.svg',
+                      width: 20.w,
+                      height: 20.w,
                       errorBuilder: (_, _, _) => Container(
                         width: 22.w,
                         height: 22.w,
@@ -169,7 +172,8 @@ class _ExploreTabState extends State<ExploreTab> with WidgetsBindingObserver {
                         ),
                         child: CustomPaint(
                           painter: const _ColoredPawPainter(
-                              color: Constants.INK),
+                            color: Constants.INK,
+                          ),
                         ),
                       ),
                     ),
@@ -245,8 +249,7 @@ class _ExploreTabState extends State<ExploreTab> with WidgetsBindingObserver {
   }
 
   void _onHandleDragUpdate(DragUpdateDetails d) {
-    final double nh =
-        (_dragBase - d.delta.dy).clamp(_collapsedH, _expandedH);
+    final double nh = (_dragBase - d.delta.dy).clamp(_collapsedH, _expandedH);
     setState(() => _dragH = nh);
   }
 
@@ -310,33 +313,33 @@ class _ExploreTabState extends State<ExploreTab> with WidgetsBindingObserver {
       return;
     }
     // 重复点击同一位置视为取消选中
-    final same = _pickedPoint != null &&
+    final same =
+        _pickedPoint != null &&
         (point.latitude - _pickedPoint!.latitude).abs() < 1e-6 &&
         (point.longitude - _pickedPoint!.longitude).abs() < 1e-6;
     setState(() => _pickedPoint = same ? null : point);
   }
 
   void _openFishGuide() {
-    Navigator.of(context).push(
-      MaterialPageRoute(builder: (_) => const FishGuideListPage()),
-    );
+    Navigator.of(
+      context,
+    ).push(MaterialPageRoute(builder: (_) => const FishGuideListPage()));
   }
 
   // 地图缩放
   void _zoomBy(double delta) {
     final ctrl = _mapCtrl;
     if (ctrl == null) return;
-    ctrl.move(
-      ctrl.camera.center,
-      (ctrl.camera.zoom + delta).clamp(3.0, 18.0),
-    );
+    ctrl.move(ctrl.camera.center, (ctrl.camera.zoom + delta).clamp(3.0, 18.0));
   }
 
   // 获取当前位置（含定位蓝点展示）并移动相机
   Future<void> _fetchUserLocation() async {
     try {
       final pos = await Geolocator.getCurrentPosition(
-        locationSettings: const LocationSettings(accuracy: LocationAccuracy.high),
+        locationSettings: const LocationSettings(
+          accuracy: LocationAccuracy.high,
+        ),
       );
       if (!mounted) return;
       setState(() {
@@ -370,144 +373,147 @@ class _ExploreTabState extends State<ExploreTab> with WidgetsBindingObserver {
     final double topPadding = MediaQuery.of(context).padding.top;
     return Scaffold(
       backgroundColor: _kMapBg,
-      body: LayoutBuilder(builder: (context, cons) {
-        // 兜底：每帧同步 tab 显隐与详情模式（事件回调万一遗漏时自动纠正）
-        WidgetsBinding.instance.addPostFrameCallback((_) {
-          if (mounted) _setTabHide(_mode == _ExploreMode.detail);
-        });
-        final double h = cons.maxHeight;
-        final double collapsed = 190.w;
-        final double expanded = h - 147.w;
-        _collapsedH = collapsed;
-        _expandedH = expanded;
-        final double sheetH = _mode == _ExploreMode.detail
-            ? h - 220.w
-            : (_dragH ?? (_expanded ? expanded : collapsed));
-        final bool isDetail = _mode == _ExploreMode.detail;
-        return Stack(
-          children: [
-            // 天地图 + flutter_map（点击地图退出详情/选中）
-            Positioned.fill(
-              child: FlutterMap(
-                mapController: _mapCtrl ??= MapController(),
-                options: MapOptions(
-                  initialCenter: _kMapCenter,
-                  initialZoom: 15, // 街道级，拖动幅度与设计稿一致
-                  minZoom: 3,
-                  maxZoom: 18,
-                  onTap: (_, point) => _onMapTap(point),
-                ),
-                children: [
-                  ...tdtTileLayers(satellite: _satellite, context: context),
-                  // 定位/选中合一的绿点：默认显示当前定位，点击地图后移动到点击位置
-                  if ((_pickedPoint ?? _userLatLng) != null && !isDetail)
-                    MarkerLayer(
-                      markers: [
-                        Marker(
-                          point: _pickedPoint ?? _userLatLng!,
-                          width: 18.w,
-                          height: 18.w,
-                          alignment: Alignment.center,
-                          child: Container(
+      body: LayoutBuilder(
+        builder: (context, cons) {
+          // 兜底：每帧同步 tab 显隐与详情模式（事件回调万一遗漏时自动纠正）
+          WidgetsBinding.instance.addPostFrameCallback((_) {
+            if (mounted) _setTabHide(_mode == _ExploreMode.detail);
+          });
+          final double h = cons.maxHeight;
+          final double collapsed = 190.w;
+          final double expanded = h - 147.w;
+          _collapsedH = collapsed;
+          _expandedH = expanded;
+          final double sheetH = _mode == _ExploreMode.detail
+              ? h - 220.w
+              : (_dragH ?? (_expanded ? expanded : collapsed));
+          final bool isDetail = _mode == _ExploreMode.detail;
+          return Stack(
+            children: [
+              // 天地图 + flutter_map（点击地图退出详情/选中）
+              Positioned.fill(
+                child: FlutterMap(
+                  mapController: _mapCtrl ??= MapController(),
+                  options: MapOptions(
+                    initialCenter: _kMapCenter,
+                    initialZoom: 15, // 街道级，拖动幅度与设计稿一致
+                    minZoom: 3,
+                    maxZoom: 18,
+                    onTap: (_, point) => _onMapTap(point),
+                  ),
+                  children: [
+                    ...tdtTileLayers(satellite: _satellite, context: context),
+                    // 定位/选中合一的绿点：默认显示当前定位，点击地图后移动到点击位置
+                    if ((_pickedPoint ?? _userLatLng) != null && !isDetail)
+                      MarkerLayer(
+                        markers: [
+                          Marker(
+                            point: _pickedPoint ?? _userLatLng!,
                             width: 18.w,
                             height: 18.w,
-                            decoration: BoxDecoration(
-                              shape: BoxShape.circle,
-                              color: _kPinGreen,
-                              border: Border.all(
-                                color: Colors.white,
-                                width: 2.w,
-                              ),
-                              boxShadow: [
-                                BoxShadow(
-                                  color: Colors.black.withValues(alpha: 0.15),
-                                  blurRadius: 6.w,
+                            alignment: Alignment.center,
+                            child: Container(
+                              width: 18.w,
+                              height: 18.w,
+                              decoration: BoxDecoration(
+                                shape: BoxShape.circle,
+                                color: _kPinGreen,
+                                border: Border.all(
+                                  color: Colors.white,
+                                  width: 2.w,
                                 ),
-                              ],
+                                boxShadow: [
+                                  BoxShadow(
+                                    color: Colors.black.withValues(alpha: 0.15),
+                                    blurRadius: 6.w,
+                                  ),
+                                ],
+                              ),
                             ),
                           ),
+                        ],
+                      ),
+                    // 附近钓点标点
+                    MarkerLayer(markers: _buildMarkers()),
+                  ],
+                ),
+              ),
+              // 左上角鱼种图鉴入口
+              Positioned(
+                left: 16.w,
+                top: topPadding + 10.w,
+                child: _FishGuideEntry(onTap: _openFishGuide),
+              ),
+              // 右侧缩放/定位控件：详情时在顶部右侧，地图时在底部右侧
+              Positioned(
+                right: 16.w,
+                top: isDetail ? topPadding + 10.w : null,
+                bottom: isDetail ? null : collapsed + 12.w,
+                child: IgnorePointer(
+                  ignoring: !_controlsVisible,
+                  child: AnimatedOpacity(
+                    duration: const Duration(milliseconds: 200),
+                    opacity: _controlsVisible ? 1 : 0,
+                    child: Column(
+                      children: [
+                        _ZoomCard(
+                          onZoomIn: () => _zoomBy(1),
+                          onZoomOut: () => _zoomBy(-1),
+                        ),
+                        SizedBox(height: isDetail ? 12.w : 18.w),
+                        _CircleIconButton(
+                          size: 40.w,
+                          icon: RemixIcons.focus_2_line,
+                          onTap: _locateUser,
                         ),
                       ],
                     ),
-                  // 附近钓点标点
-                  MarkerLayer(markers: _buildMarkers()),
-                ],
-              ),
-            ),
-            // 左上角鱼种图鉴入口
-            Positioned(
-              left: 16.w,
-              top: topPadding + 10.w,
-              child: _FishGuideEntry(onTap: _openFishGuide),
-            ),
-            // 右侧缩放/定位控件：详情时在顶部右侧，地图时在底部右侧
-            Positioned(
-              right: 16.w,
-              top: isDetail ? topPadding + 10.w : null,
-              bottom: isDetail ? null : collapsed + 12.w,
-              child: IgnorePointer(
-                ignoring: !_controlsVisible,
-                child: AnimatedOpacity(
-                  duration: const Duration(milliseconds: 200),
-                  opacity: _controlsVisible ? 1 : 0,
-                  child: Column(
-                    children: [
-                      _ZoomCard(
-                        onZoomIn: () => _zoomBy(1),
-                        onZoomOut: () => _zoomBy(-1),
-                      ),
-                      SizedBox(height: isDetail ? 12.w : 18.w),
-                      _CircleIconButton(
-                        size: 40.w,
-                        icon: RemixIcons.focus_2_line,
-                        onTap: _locateUser,
-                      ),
-                    ],
                   ),
                 ),
               ),
-            ),
-            // 选中钓点的深色卡片（2.1.2 地图模式2，悬浮在统计栏上方）
-            if (!isDetail && _selected != null && !_expanded)
+              // 选中钓点的深色卡片（2.1.2 地图模式2，悬浮在统计栏上方）
+              if (!isDetail && _selected != null && !_expanded)
+                Positioned(
+                  left: 16.w,
+                  right: 16.w,
+                  bottom: collapsed + 8.w,
+                  child: _SpotPeekCard(
+                    spot: _selected!,
+                    onOpenDetail: () => _openDetail(_selected!),
+                  ),
+                ),
+              // 底部面板（上滑可拖起展开成钓点列表）
               Positioned(
-                left: 16.w,
-                right: 16.w,
-                bottom: collapsed + 8.w,
-                child: _SpotPeekCard(
-                  spot: _selected!,
-                  onOpenDetail: () => _openDetail(_selected!),
-                ),
-              ),
-            // 底部面板（上滑可拖起展开成钓点列表）
-            Positioned(
-              left: 0,
-              right: 0,
-              bottom: 0,
-              child: AnimatedContainer(
-                duration: _dragH != null
-                    ? Duration.zero
-                    : const Duration(milliseconds: 280),
-                curve: Curves.easeOutCubic,
-                height: sheetH,
-                clipBehavior: Clip.antiAlias,
-                decoration: BoxDecoration(
-                  color: isDetail ? Constants.INPUT_BG : Colors.white,
-                  borderRadius:
-                      BorderRadius.vertical(top: Radius.circular(20.r)),
-                  boxShadow: [
-                    BoxShadow(
-                      color: Colors.black.withValues(alpha: 0.06),
-                      blurRadius: 20.w,
-                      offset: Offset(0, -4.w),
+                left: 0,
+                right: 0,
+                bottom: 0,
+                child: AnimatedContainer(
+                  duration: _dragH != null
+                      ? Duration.zero
+                      : const Duration(milliseconds: 280),
+                  curve: Curves.easeOutCubic,
+                  height: sheetH,
+                  clipBehavior: Clip.antiAlias,
+                  decoration: BoxDecoration(
+                    color: isDetail ? Constants.INPUT_BG : Colors.white,
+                    borderRadius: BorderRadius.vertical(
+                      top: Radius.circular(20.r),
                     ),
-                  ],
+                    boxShadow: [
+                      BoxShadow(
+                        color: Colors.black.withValues(alpha: 0.06),
+                        blurRadius: 20.w,
+                        offset: Offset(0, -4.w),
+                      ),
+                    ],
+                  ),
+                  child: isDetail ? _buildDetailSheet() : _buildMapSheet(),
                 ),
-                child: isDetail ? _buildDetailSheet() : _buildMapSheet(),
               ),
-            ),
-          ],
-        );
-      }),
+            ],
+          );
+        },
+      ),
     );
   }
 
@@ -555,10 +561,8 @@ class _ExploreTabState extends State<ExploreTab> with WidgetsBindingObserver {
               controller: _listCtrl,
               padding: EdgeInsets.only(bottom: 24.w),
               itemCount: exploreSpots.length + 1,
-              separatorBuilder: (_, _) => Container(
-                height: 0.5,
-                color: Constants.BORDER,
-              ),
+              separatorBuilder: (_, _) =>
+                  Container(height: 0.5, color: Constants.BORDER),
               itemBuilder: (context, index) {
                 if (index == exploreSpots.length) {
                   return _loadingMore
@@ -611,10 +615,7 @@ class _ExploreTabState extends State<ExploreTab> with WidgetsBindingObserver {
                   SizedBox(height: 8.w),
                   Text(
                     label,
-                    style: TextStyle(
-                      fontSize: 13.sp,
-                      color: Constants.GRAY,
-                    ),
+                    style: TextStyle(fontSize: 13.sp, color: Constants.GRAY),
                   ),
                 ],
               ),
@@ -633,7 +634,12 @@ class _ExploreTabState extends State<ExploreTab> with WidgetsBindingObserver {
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.center,
           children: [
-            NetImage(url: spot.thumb, width: 64.w, height: 64.w, borderRadius: 12),
+            NetImage(
+              url: spot.thumb,
+              width: 64.w,
+              height: 64.w,
+              borderRadius: 12,
+            ),
             SizedBox(width: 14.w),
             Expanded(
               child: Column(
@@ -664,7 +670,10 @@ class _ExploreTabState extends State<ExploreTab> with WidgetsBindingObserver {
                       SizedBox(width: 12.w),
                       Text(
                         spot.areaLabel,
-                        style: TextStyle(fontSize: 13.sp, color: Constants.GRAY),
+                        style: TextStyle(
+                          fontSize: 13.sp,
+                          color: Constants.GRAY,
+                        ),
                       ),
                     ],
                   ),
@@ -682,8 +691,7 @@ class _ExploreTabState extends State<ExploreTab> with WidgetsBindingObserver {
               ),
             ),
             SizedBox(width: 8.w),
-            Icon(RemixIcons.arrow_right_s_line,
-                size: 22.w, color: _iconMuted),
+            Icon(RemixIcons.arrow_right_s_line, size: 22.w, color: _iconMuted),
           ],
         ),
       ),
@@ -716,11 +724,7 @@ class _ExploreTabState extends State<ExploreTab> with WidgetsBindingObserver {
         SafeArea(
           top: false,
           minimum: EdgeInsets.fromLTRB(16.w, 4.w, 16.w, 12.w),
-          child: InkButton(
-            text: '打卡记录',
-            height: 48,
-            onPressed: _closeDetail,
-          ),
+          child: InkButton(text: '打卡记录', height: 48, onPressed: _closeDetail),
         ),
       ],
     );
@@ -732,10 +736,10 @@ class _ExploreTabState extends State<ExploreTab> with WidgetsBindingObserver {
       padding: EdgeInsets.all(14.w),
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(16.r),
+        borderRadius: BorderRadius.circular(4.r),
       ),
       child: Row(
-        crossAxisAlignment: CrossAxisAlignment.center,
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Container(
             width: 56.w,
@@ -745,7 +749,7 @@ class _ExploreTabState extends State<ExploreTab> with WidgetsBindingObserver {
               color: _kMapBg,
             ),
             child: ClipRRect(
-              borderRadius: BorderRadius.circular(12.r),
+              borderRadius: BorderRadius.circular(4.r),
               child: const CustomPaint(
                 painter: _MiniMapPainter(),
                 child: SizedBox.expand(),
@@ -783,8 +787,9 @@ class _ExploreTabState extends State<ExploreTab> with WidgetsBindingObserver {
                           spot.badge!,
                           style: TextStyle(
                             fontSize: 11.sp,
-                            fontWeight: FontWeight.w700,
+                            fontWeight: FontWeight.w900,
                             color: Constants.INK,
+                            fontStyle: FontStyle.italic,
                           ),
                         ),
                       ),
@@ -796,7 +801,9 @@ class _ExploreTabState extends State<ExploreTab> with WidgetsBindingObserver {
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(
-                            fontSize: 12.sp, color: Constants.GRAY),
+                          fontSize: 12.sp,
+                          color: Constants.GRAY,
+                        ),
                       ),
                     ),
                   ],
@@ -804,16 +811,16 @@ class _ExploreTabState extends State<ExploreTab> with WidgetsBindingObserver {
                 SizedBox(height: 6.w),
                 Text.rich(
                   TextSpan(
-                    style: TextStyle(
-                        fontSize: 12.sp, color: Constants.GRAY),
+                    style: TextStyle(fontSize: 12.sp, color: Constants.GRAY),
                     children: [
                       const TextSpan(text: '已有 '),
                       TextSpan(
                         text: '${spot.checkinCount}',
                         style: TextStyle(
                           fontSize: 14.sp,
-                          fontWeight: FontWeight.w800,
+                          fontWeight: FontWeight.w900,
                           color: Constants.INK,
+                          fontStyle: FontStyle.italic,
                         ),
                       ),
                       const TextSpan(text: ' 位钓友打卡成功'),
@@ -827,19 +834,44 @@ class _ExploreTabState extends State<ExploreTab> with WidgetsBindingObserver {
           // 爪印打卡 + 导航按钮（横排，对照设计稿）
           Row(
             children: [
-              _PawButton(
-                size: 34.w,
-                background: _kPawBg,
-                iconColor: Colors.white,
-                onTap: () => Fluttertoast.showToast(msg: '打卡成功！'),
+              GestureDetector(
+                onTap: () => Fluttertoast.showToast(msg: '点赞/喜欢/收藏'),
+                child: Container(
+                  width: 36.w,
+                  height: 36.w,
+                  alignment: Alignment.center,
+                  decoration: BoxDecoration(
+                    color: Constants.MAP_LIKE_BG,
+                    borderRadius: BorderRadius.circular(99.r),
+                  ),
+                  child: SvgPicture.asset(
+                    'assets/icons/paw_badge.svg',
+                    width: 16.w,
+                    height: 16.w,
+                    fit: BoxFit.contain,
+                    errorBuilder: (_, _, _) => const SizedBox(),
+                  ),
+                ),
               ),
               SizedBox(width: 8.w),
-              _CircleIconButton(
-                size: 34.w,
-                icon: RemixIcons.navigation_fill,
-                iconSize: 16.w,
-                background: Constants.LIME,
+              GestureDetector(
                 onTap: () => Fluttertoast.showToast(msg: '正在打开导航…'),
+                child: Container(
+                  width: 36.w,
+                  height: 36.w,
+                  alignment: Alignment.center,
+                  decoration: BoxDecoration(
+                    color: Constants.LIME,
+                    borderRadius: BorderRadius.circular(99.r),
+                  ),
+                  child: SvgPicture.asset(
+                    'assets/icons/send-2.svg',
+                    width: 20.w,
+                    height: 20.w,
+                    fit: BoxFit.contain,
+                    errorBuilder: (_, _, _) => const SizedBox(),
+                  ),
+                ),
               ),
             ],
           ),
@@ -857,7 +889,7 @@ class _ExploreTabState extends State<ExploreTab> with WidgetsBindingObserver {
         padding: EdgeInsets.all(14.w),
         decoration: BoxDecoration(
           color: Colors.white,
-          borderRadius: BorderRadius.circular(16.r),
+          borderRadius: BorderRadius.circular(4.r),
         ),
         child: Row(
           children: [
@@ -905,8 +937,7 @@ class _ExploreTabState extends State<ExploreTab> with WidgetsBindingObserver {
                   SizedBox(height: 5.w),
                   Text.rich(
                     TextSpan(
-                      style: TextStyle(
-                          fontSize: 12.sp, color: Constants.GRAY),
+                      style: TextStyle(fontSize: 12.sp, color: Constants.GRAY),
                       children: [
                         TextSpan(text: record.date),
                         const TextSpan(text: '  标记地点'),
@@ -916,8 +947,7 @@ class _ExploreTabState extends State<ExploreTab> with WidgetsBindingObserver {
                 ],
               ),
             ),
-            Icon(RemixIcons.arrow_right_s_line,
-                size: 20.w, color: _iconMuted),
+            Icon(RemixIcons.arrow_right_s_line, size: 20.w, color: _iconMuted),
           ],
         ),
       ),
@@ -929,12 +959,15 @@ class _ExploreTabState extends State<ExploreTab> with WidgetsBindingObserver {
     final names = spot.tags.take(4).toList();
     final images = spot.gallery.isEmpty
         ? List.filled(names.length, spot.thumb)
-        : [for (var i = 0; i < names.length; i++) spot.gallery[i % spot.gallery.length]];
+        : [
+            for (var i = 0; i < names.length; i++)
+              spot.gallery[i % spot.gallery.length],
+          ];
     return Container(
       padding: EdgeInsets.all(14.w),
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(16.r),
+        borderRadius: BorderRadius.circular(4.r),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -965,7 +998,7 @@ class _ExploreTabState extends State<ExploreTab> with WidgetsBindingObserver {
                       height: 64.w,
                       decoration: BoxDecoration(
                         color: Constants.INPUT_BG,
-                        borderRadius: BorderRadius.circular(12.r),
+                        borderRadius: BorderRadius.circular(4.r),
                       ),
                       child: NetImage(
                         url: images[i],
@@ -1004,7 +1037,9 @@ class _ExploreTabState extends State<ExploreTab> with WidgetsBindingObserver {
       children: [
         for (var i = 0; i < photos.length; i++) ...[
           if (i > 0) SizedBox(width: 12.w),
-          Expanded(child: _CatchCard(record: record, photo: photos[i])),
+          Expanded(
+            child: _CatchCard(record: record, photo: photos[i]),
+          ),
         ],
       ],
     );
@@ -1066,8 +1101,8 @@ class _PawButton extends StatelessWidget {
   Widget build(BuildContext context) {
     return GestureDetector(
       onTap: onTap,
-      child: Image.asset(
-        'assets/icons/paw_badge.png',
+      child: SvgPicture.asset(
+        'assets/icons/paw_badge.svg',
         width: size,
         height: size,
         fit: BoxFit.contain,
@@ -1075,8 +1110,7 @@ class _PawButton extends StatelessWidget {
         errorBuilder: (_, _, _) => Container(
           width: size,
           height: size,
-          decoration:
-              BoxDecoration(shape: BoxShape.circle, color: background),
+          decoration: BoxDecoration(shape: BoxShape.circle, color: background),
           padding: EdgeInsets.all(size * 0.22),
           child: CustomPaint(painter: _ColoredPawPainter(color: iconColor)),
         ),
@@ -1100,8 +1134,7 @@ class _ParkingDot extends StatelessWidget {
         shape: BoxShape.circle,
         color: hasParking ? _kPinGreen : _kPinRed,
       ),
-      child: Icon(RemixIcons.bus_2_fill,
-          size: 12.w, color: Colors.white),
+      child: Icon(RemixIcons.bus_2_fill, size: 12.w, color: Colors.white),
     );
   }
 }
@@ -1137,7 +1170,7 @@ class _FishTag extends StatelessWidget {
       alignment: Alignment.center,
       decoration: BoxDecoration(
         color: const Color(0xFFE4EBE6),
-        borderRadius: BorderRadius.circular(6.r),
+        borderRadius: BorderRadius.circular(4.r),
       ),
       child: Text(
         text,
@@ -1163,9 +1196,7 @@ class _CatchCard extends StatelessWidget {
     return Container(
       height: 265.w,
       clipBehavior: Clip.antiAlias,
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(14.r),
-      ),
+      decoration: BoxDecoration(borderRadius: BorderRadius.circular(14.r)),
       child: Stack(
         children: [
           NetImage(url: photo, width: double.infinity, height: double.infinity),
@@ -1202,18 +1233,18 @@ class _CatchCard extends StatelessWidget {
                 SizedBox(height: 4.w),
                 Row(
                   children: [
-                    Icon(RemixIcons.map_pin_fill,
-                        size: 11.w, color: Colors.white),
+                    Icon(
+                      RemixIcons.map_pin_fill,
+                      size: 11.w,
+                      color: Colors.white,
+                    ),
                     SizedBox(width: 3.w),
                     Expanded(
                       child: Text(
                         record.place,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
-                          fontSize: 11.sp,
-                          color: Colors.white,
-                        ),
+                        style: TextStyle(fontSize: 11.sp, color: Colors.white),
                       ),
                     ),
                   ],
@@ -1269,10 +1300,7 @@ class _CatchCard extends StatelessWidget {
                         record.user,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
-                          fontSize: 11.sp,
-                          color: Colors.white,
-                        ),
+                        style: TextStyle(fontSize: 11.sp, color: Colors.white),
                       ),
                     ),
                     Image.asset(
@@ -1284,10 +1312,7 @@ class _CatchCard extends StatelessWidget {
                     SizedBox(width: 3.w),
                     Text(
                       '128',
-                      style: TextStyle(
-                        fontSize: 11.sp,
-                        color: Colors.white,
-                      ),
+                      style: TextStyle(fontSize: 11.sp, color: Colors.white),
                     ),
                   ],
                 ),
@@ -1320,7 +1345,7 @@ class _FishGuideEntry extends StatelessWidget {
         padding: EdgeInsets.fromLTRB(12.w, 12.w, 12.w, 12.w),
         decoration: BoxDecoration(
           color: Colors.white,
-          borderRadius: BorderRadius.circular(16.r),
+          borderRadius: BorderRadius.circular(4.r),
           boxShadow: [
             BoxShadow(
               color: Colors.black.withValues(alpha: 0.08),
@@ -1386,7 +1411,11 @@ class _ZoomCard extends StatelessWidget {
             child: GestureDetector(
               behavior: HitTestBehavior.opaque,
               onTap: onZoomIn,
-              child: Icon(RemixIcons.add_line, size: 20.w, color: Constants.INK),
+              child: Icon(
+                RemixIcons.add_line,
+                size: 20.w,
+                color: Constants.INK,
+              ),
             ),
           ),
           Container(width: 24.w, height: 0.5, color: Constants.BORDER),
@@ -1394,8 +1423,11 @@ class _ZoomCard extends StatelessWidget {
             child: GestureDetector(
               behavior: HitTestBehavior.opaque,
               onTap: onZoomOut,
-              child: Icon(RemixIcons.subtract_line,
-                  size: 20.w, color: Constants.INK),
+              child: Icon(
+                RemixIcons.subtract_line,
+                size: 20.w,
+                color: Constants.INK,
+              ),
             ),
           ),
         ],
@@ -1506,7 +1538,7 @@ class _SpotPeekCard extends StatelessWidget {
       padding: EdgeInsets.all(14.w),
       decoration: BoxDecoration(
         color: _kCardDark,
-        borderRadius: BorderRadius.circular(16.r),
+        borderRadius: BorderRadius.circular(4.r),
         boxShadow: [
           BoxShadow(
             color: Colors.black.withValues(alpha: 0.25),
@@ -1538,8 +1570,11 @@ class _SpotPeekCard extends StatelessWidget {
                   shape: BoxShape.circle,
                   color: spot.parking ? _kPinGreen : _kPinRed,
                 ),
-                child: Icon(RemixIcons.bus_2_fill,
-                    size: 11.w, color: Colors.white),
+                child: Icon(
+                  RemixIcons.bus_2_fill,
+                  size: 11.w,
+                  color: Colors.white,
+                ),
               ),
               SizedBox(width: 6.w),
               Text(
@@ -1576,10 +1611,7 @@ class _SpotPeekCard extends StatelessWidget {
                     ),
                     child: Text(
                       tag,
-                      style: TextStyle(
-                        fontSize: 12.sp,
-                        color: Colors.white,
-                      ),
+                      style: TextStyle(fontSize: 12.sp, color: Colors.white),
                     ),
                   ),
                 ),
@@ -1588,8 +1620,7 @@ class _SpotPeekCard extends StatelessWidget {
           SizedBox(height: 10.w),
           Text.rich(
             TextSpan(
-              style: TextStyle(
-                  fontSize: 12.sp, color: const Color(0xFF9AA0A6)),
+              style: TextStyle(fontSize: 12.sp, color: const Color(0xFF9AA0A6)),
               children: [
                 const TextSpan(text: '已有 '),
                 TextSpan(
