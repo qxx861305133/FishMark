@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:provider/provider.dart';
 import 'package:remixicon/remixicon.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 
 import 'package:FishMark/config/constants.dart';
 import 'package:FishMark/pages/footer/explore_tab.dart';
@@ -106,27 +107,27 @@ class _HomePageState extends State<HomePage> {
                       children: [
                         _buildTabItem(
                           index: 0,
-                          asset: 'assets/icons/tab_home.png',
-                          active_asset: 'assets/icons/tab_home_active.png',
+                          asset: 'assets/icons/tab_home.svg',
+                          active_asset: 'assets/icons/tab_home_active.svg',
                           isActive: tabProvider.tabIndex == 0,
                         ),
                         _buildTabItem(
                           index: 1,
-                          asset: 'assets/icons/tab_flag.png',
-                          active_asset: 'assets/icons/tab_flag_active.png',
+                          asset: 'assets/icons/tab_flag.svg',
+                          active_asset: 'assets/icons/tab_flag_active.svg',
                           isActive: tabProvider.tabIndex == 1,
                         ),
                         _buildPublishItem(),
                         _buildTabItem(
                           index: 2,
-                          asset: 'assets/icons/tab_case.png',
-                          active_asset: 'assets/icons/tab_case_active.png',
+                          asset: 'assets/icons/tab_case.svg',
+                          active_asset: 'assets/icons/tab_case_active.svg',
                           isActive: tabProvider.tabIndex == 2,
                         ),
                         _buildTabItem(
                           index: 3,
-                          asset: 'assets/icons/tab_user.png',
-                          active_asset: 'assets/icons/tab_user_active.png',
+                          asset: 'assets/icons/tab_user.svg',
+                          active_asset: 'assets/icons/tab_user_active.svg',
                           isActive: tabProvider.tabIndex == 3,
                         ),
                       ],
@@ -152,7 +153,7 @@ class _HomePageState extends State<HomePage> {
         child: Center(
           child: Opacity(
             opacity: isActive ? 1 : 0.9,
-            child: Image.asset(
+            child: SvgPicture.asset(
               isActive ? active_asset : asset,
               width: 24.w,
               height: 24.w,
