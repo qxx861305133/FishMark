@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:fluttertoast/fluttertoast.dart';
 import 'package:remixicon/remixicon.dart';
+import 'package:flutter_svg/flutter_svg.dart';
+import 'dart:ui'; // ImageFilter
 
 import 'package:FishMark/config/constants.dart';
 import 'package:FishMark/config/log_util.dart';
@@ -51,9 +53,7 @@ class _FishSpeciesDetailPageState extends State<FishSpeciesDetailPage> {
         final data = Map<String, dynamic>.from(result['data']);
         final item = data['species'] ?? data;
         setState(() {
-          _species = FishSpecies.fromApi(
-            Map<String, dynamic>.from(item),
-          );
+          _species = FishSpecies.fromApi(Map<String, dynamic>.from(item));
         });
       }
     } catch (e) {
@@ -120,9 +120,10 @@ class _FishSpeciesDetailPageState extends State<FishSpeciesDetailPage> {
               SafeArea(
                 bottom: false,
                 child: Padding(
-                  padding: EdgeInsets.fromLTRB(16.w, 8.w, 16.w, 0),
+                  padding: EdgeInsets.fromLTRB(16.w, 8.w, 0.w, 0),
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       GestureDetector(
                         onTap: () => Navigator.of(context).pop(),
@@ -133,12 +134,25 @@ class _FishSpeciesDetailPageState extends State<FishSpeciesDetailPage> {
                             shape: BoxShape.circle,
                             color: Colors.black.withValues(alpha: 0.35),
                           ),
-                          child: Icon(RemixIcons.arrow_left_s_line,
-                              size: 22.w, color: Colors.white),
+                          child: Icon(
+                            RemixIcons.arrow_left_s_line,
+                            size: 22.w,
+                            color: Colors.white,
+                          ),
                         ),
                       ),
                       // 稀有鱼种金色角标
-                      if (unlocked) const _RareBadge(),
+                      if (unlocked)
+                        Image.asset(
+                          'assets/icons/tag.png',
+                          width: 120.w,
+                          fit: BoxFit.contain,
+                          errorBuilder: (_, _, _) => Container(
+                            width: 100.w,
+                            height: 67.w,
+                            color: Colors.white,
+                          ),
+                        ),
                     ],
                   ),
                 ),
@@ -147,81 +161,108 @@ class _FishSpeciesDetailPageState extends State<FishSpeciesDetailPage> {
               Positioned(
                 left: 16.w,
                 right: 16.w,
-                bottom: 14.w,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
+                bottom: 32.w,
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.end,
                   children: [
-                    Text(
-                      unlocked ? (species.name ?? '未知鱼种') : '？？？',
-                      style: TextStyle(
-                        fontSize: 24.sp,
-                        fontWeight: FontWeight.w800,
-                        color: Colors.white,
-                      ),
-                    ),
-                    if (unlocked && (species.alias ?? '').isNotEmpty) ...[
-                      SizedBox(height: 4.w),
-                      Text(
-                        species.alias!,
-                        style: TextStyle(
-                          fontSize: 13.sp,
-                          fontStyle: FontStyle.italic,
-                          color: Colors.white.withValues(alpha: 0.8),
-                        ),
-                      ),
-                    ],
-                    SizedBox(height: 10.w),
-                    Row(
-                      crossAxisAlignment: CrossAxisAlignment.end,
-                      children: [
-                        for (final label in _traitLabels(species))
-                          Padding(
-                            padding: EdgeInsets.only(right: 8.w),
-                            child: Container(
-                              height: 24.w,
-                              padding:
-                                  EdgeInsets.symmetric(horizontal: 10.w),
-                              alignment: Alignment.center,
-                              decoration: BoxDecoration(
-                                color:
-                                    Colors.black.withValues(alpha: 0.35),
-                                borderRadius: BorderRadius.circular(6.r),
-                              ),
-                              child: Text(
-                                label,
-                                style: TextStyle(
-                                  fontSize: 12.sp,
-                                  color: Colors.white,
-                                ),
-                              ),
+                    // 左侧：名称 / 别名 / 标签
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            unlocked ? (species.name ?? '未知鱼种') : '？？？',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              fontSize: 24.sp,
+                              fontWeight: FontWeight.w800,
+                              color: Colors.white,
                             ),
                           ),
-                        const Spacer(),
-                        if (species.record_weight != null)
-                          Column(
-                            crossAxisAlignment: CrossAxisAlignment.end,
-                            children: [
-                              Text(
-                                species.record_weight!,
-                                style: TextStyle(
-                                  fontSize: 22.sp,
-                                  fontWeight: FontWeight.w800,
-                                  color: Constants.LIME,
-                                ),
+                          if (unlocked && (species.alias ?? '').isNotEmpty) ...[
+                            SizedBox(height: 4.w),
+                            Text(
+                              species.alias!,
+                              style: TextStyle(
+                                fontSize: 13.sp,
+                                fontStyle: FontStyle.italic,
+                                color: Colors.white.withValues(alpha: 0.8),
                               ),
-                              if (species.record_length != null)
-                                Text(
-                                  species.record_length!,
-                                  style: TextStyle(
-                                    fontSize: 11.sp,
-                                    color:
-                                        Colors.white.withValues(alpha: 0.75),
+                            ),
+                          ],
+                          SizedBox(height: 8.w),
+                          // 标签改用 Wrap，避免横向溢出
+                          SingleChildScrollView(
+                            scrollDirection: Axis.horizontal,
+                            child: Row(
+                              children: [
+                                for (final label in _traitLabels(species))
+                                  Padding(
+                                    padding: EdgeInsets.only(right: 8.w),
+                                    child: ClipRRect(
+                                      borderRadius: BorderRadius.circular(6.r),
+                                      child: BackdropFilter(
+                                        filter: ImageFilter.blur(
+                                          sigmaX: 8,
+                                          sigmaY: 8,
+                                        ),
+                                        child: Container(
+                                          height: 24.w,
+                                          padding: EdgeInsets.symmetric(
+                                            horizontal: 10.w,
+                                          ),
+                                          alignment: Alignment.center,
+                                          decoration: BoxDecoration(
+                                            color: Colors.white.withValues(
+                                              alpha: 0.1,
+                                            ),
+                                            borderRadius: BorderRadius.circular(
+                                              6.r,
+                                            ),
+                                          ),
+                                          child: Text(
+                                            label,
+                                            style: TextStyle(
+                                              fontSize: 12.sp,
+                                              color: Colors.white,
+                                            ),
+                                          ),
+                                        ),
+                                      ),
+                                    ),
                                   ),
-                                ),
-                            ],
+                              ],
+                            ),
                           ),
-                      ],
+                        ],
+                      ),
                     ),
+                    // 右侧：记录重量 / 长度
+                    if (species.record_weight != null) ...[
+                      SizedBox(width: 12.w),
+                      Column(
+                        crossAxisAlignment: CrossAxisAlignment.end,
+                        children: [
+                          Text(
+                            species.record_weight!,
+                            style: TextStyle(
+                              fontSize: 22.sp,
+                              fontWeight: FontWeight.w800,
+                              color: Constants.LIME,
+                            ),
+                          ),
+                          if (species.record_length != null)
+                            Text(
+                              species.record_length!,
+                              style: TextStyle(
+                                fontSize: 11.sp,
+                                color: Colors.white.withValues(alpha: 0.75),
+                              ),
+                            ),
+                        ],
+                      ),
+                    ],
                   ],
                 ),
               ),
@@ -230,11 +271,10 @@ class _FishSpeciesDetailPageState extends State<FishSpeciesDetailPage> {
           // ===== 图鉴信息面板 =====
           Container(
             transform: Matrix4.translationValues(0, -16.w, 0),
-            padding: EdgeInsets.fromLTRB(16.w, 20.w, 16.w, 16.w),
+            padding: EdgeInsets.fromLTRB(16.w, 16.w, 16.w, 16.w),
             decoration: BoxDecoration(
               color: Colors.white,
-              borderRadius:
-                  BorderRadius.vertical(top: Radius.circular(20.r)),
+              borderRadius: BorderRadius.vertical(top: Radius.circular(12.r)),
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -279,8 +319,11 @@ class _FishSpeciesDetailPageState extends State<FishSpeciesDetailPage> {
                       padding: EdgeInsets.symmetric(vertical: 14.w),
                       child: Row(
                         children: [
-                          Icon(RemixIcons.map_pin_fill,
-                              size: 15.w, color: Constants.INK),
+                          Icon(
+                            RemixIcons.map_pin_fill,
+                            size: 15.w,
+                            color: Constants.INK,
+                          ),
                           SizedBox(width: 8.w),
                           Expanded(
                             child: Text(
@@ -292,9 +335,11 @@ class _FishSpeciesDetailPageState extends State<FishSpeciesDetailPage> {
                               ),
                             ),
                           ),
-                          Icon(RemixIcons.arrow_right_s_line,
-                              size: 18.w,
-                              color: Constants.GRAY_LIGHT),
+                          Icon(
+                            RemixIcons.arrow_right_s_line,
+                            size: 18.w,
+                            color: Constants.GRAY_LIGHT,
+                          ),
                         ],
                       ),
                     ),
@@ -303,9 +348,9 @@ class _FishSpeciesDetailPageState extends State<FishSpeciesDetailPage> {
                 ],
                 // 成就横幅（金色描边）
                 if (unlocked) ...[
-                  SizedBox(height: 4.w),
+                  SizedBox(height: 16.w),
                   _achievementBanner(),
-                  SizedBox(height: 20.w),
+                  SizedBox(height: 16.w),
                 ],
                 // 使用装备
                 if (unlocked) ...[
@@ -354,10 +399,7 @@ class _FishSpeciesDetailPageState extends State<FishSpeciesDetailPage> {
         children: [
           Text(
             label,
-            style: TextStyle(
-              fontSize: 14.sp,
-              color: Constants.GRAY,
-            ),
+            style: TextStyle(fontSize: 14.sp, color: Constants.GRAY),
           ),
           const Spacer(),
           Text(
@@ -418,7 +460,12 @@ class _FishSpeciesDetailPageState extends State<FishSpeciesDetailPage> {
                 padding: EdgeInsets.symmetric(horizontal: 12.w),
                 alignment: Alignment.center,
                 decoration: BoxDecoration(
-                  color: Constants.LIME,
+                  gradient: const LinearGradient(
+                    colors: [
+                      Color.fromARGB(255, 249, 226, 185),
+                      Color(0xFFF3D27A),
+                    ],
+                  ),
                   borderRadius: BorderRadius.circular(15.r),
                 ),
                 child: Text(
@@ -476,16 +523,16 @@ class _FishSpeciesDetailPageState extends State<FishSpeciesDetailPage> {
                     _kGearDesc,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
-                      fontSize: 12.sp,
-                      color: Constants.GRAY,
-                    ),
+                    style: TextStyle(fontSize: 12.sp, color: Constants.GRAY),
                   ),
                 ],
               ),
             ),
-            Icon(RemixIcons.arrow_right_s_line,
-                size: 18.w, color: Constants.GRAY_LIGHT),
+            Icon(
+              RemixIcons.arrow_right_s_line,
+              size: 18.w,
+              color: Constants.GRAY_LIGHT,
+            ),
           ],
         ),
       ),
@@ -546,31 +593,12 @@ class _RareBadge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 6.w),
-      decoration: BoxDecoration(
-        gradient: const LinearGradient(
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-          colors: [Color(0xFFF7D774), Color(0xFFC9962A)],
-        ),
-        borderRadius: BorderRadius.circular(8.r),
-        border: Border.all(color: Colors.white.withValues(alpha: 0.6), width: 1),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.3),
-            blurRadius: 10.w,
-          ),
-        ],
-      ),
-      child: Text(
-        '稀有鱼种',
-        style: TextStyle(
-          fontSize: 12.sp,
-          fontWeight: FontWeight.w800,
-          color: const Color(0xFF4A2E07),
-        ),
-      ),
+    return SvgPicture.asset(
+      'assets/icons/tag.svg',
+      width: 100.w,
+      height: 67.w,
+      fit: BoxFit.contain,
+      errorBuilder: (_, _, _) => Container(),
     );
   }
 }

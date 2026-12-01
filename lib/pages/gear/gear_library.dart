@@ -1,3 +1,5 @@
+import 'dart:ui' show ImageFilter;
+
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:fluttertoast/fluttertoast.dart';
@@ -207,57 +209,99 @@ class _GearLibraryPageState extends State<GearLibraryPage> {
     );
   }
 
-  /// 官方推荐装备卡（深色卡 + 白圈商品图，覆盖在照片下部）
+  /// 官方推荐装备卡（对照蓝湖：白圈装备图突出卡顶 8；
+  /// 渐变黑60%→黑100%（stops 0/0.5）+ 毛玻璃 + 阴影黑12% offset(0,1.3) blur4）
   Widget _recommendCard(({String name, String image}) item) {
     return GestureDetector(
       behavior: HitTestBehavior.opaque,
       onTap: () => Fluttertoast.showToast(msg: '演示数据，敬请期待'),
-      child: Container(
-        height: 160.w,
-        padding: EdgeInsets.symmetric(vertical: 12.w, horizontal: 8.w),
-        decoration: BoxDecoration(
-          gradient: const LinearGradient(
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-            colors: [Color(0xFF3D3D3D), Color(0xFF0C0C0C)],
-          ),
-          borderRadius: BorderRadius.circular(16.r),
-        ),
-        child: Column(
+      child: SizedBox(
+        // 卡体 154 + 顶部突出留白 8
+        height: 162.w,
+        child: Stack(
+          clipBehavior: Clip.none,
           children: [
-            Container(
-              width: 64.w,
-              height: 64.w,
-              padding: EdgeInsets.all(4.w),
-              decoration: const BoxDecoration(
-                color: Colors.white,
-                shape: BoxShape.circle,
-              ),
-              child: NetImage(url: item.image, borderRadius: 99),
-            ),
-            SizedBox(height: 8.w),
-            Expanded(
-              child: Text(
-                item.name,
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-                textAlign: TextAlign.center,
-                style: TextStyle(
-                  fontSize: 13.sp,
-                  height: 1.2,
-                  fontWeight: FontWeight.w700,
-                  color: Colors.white,
+            // 渐变毛玻璃卡
+            Positioned.fill(
+              child: Container(
+                margin: EdgeInsets.only(top: 8.w),
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(8.r),
+                  boxShadow: [
+                    BoxShadow(
+                      color: Colors.black.withValues(alpha: 0.12),
+                      blurRadius: 4.w,
+                      offset: const Offset(0, 1.3),
+                    ),
+                  ],
+                ),
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(8.r),
+                  child: BackdropFilter(
+                    filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
+                    child: Container(
+                      padding: EdgeInsets.fromLTRB(8.w, 66.w, 8.w, 10.w),
+                      decoration: const BoxDecoration(
+                        gradient: LinearGradient(
+                          begin: Alignment.topCenter,
+                          end: Alignment.bottomCenter,
+                          colors: [Color(0x99000000), Color(0xFF000000)],
+                          stops: [0, 0.5],
+                        ),
+                      ),
+                      child: Column(
+                        children: [
+                          Expanded(
+                            child: Text(
+                              item.name,
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
+                              textAlign: TextAlign.center,
+                              style: TextStyle(
+                                fontSize: 13.sp,
+                                height: 1.25,
+                                fontWeight: FontWeight.w700,
+                                color: Colors.white,
+                              ),
+                            ),
+                          ),
+                          Container(
+                            height: 0.5.w,
+                            color: Colors.white.withValues(alpha: 0.15),
+                          ),
+                          SizedBox(height: 10.w),
+                          Text(
+                            '官方推荐',
+                            style: TextStyle(
+                              fontSize: 13.sp,
+                              height: 1.2,
+                              fontWeight: FontWeight.w600,
+                              color: const Color(0xFFEDBB4E),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
                 ),
               ),
             ),
-            Text(
-              '官方推荐',
-              style: TextStyle(
-                fontSize: 12.sp,
-                height: 1.2,
-                fontWeight: FontWeight.w600,
-                // 金色（对照设计稿）
-                color: const Color(0xFFEDBB4E),
+            // 白圈装备图：突出卡顶 8
+            Positioned(
+              top: 0,
+              left: 0,
+              right: 0,
+              child: Center(
+                child: Container(
+                  width: 62.w,
+                  height: 62.w,
+                  padding: EdgeInsets.all(3.w),
+                  decoration: const BoxDecoration(
+                    color: Colors.white,
+                    shape: BoxShape.circle,
+                  ),
+                  child: NetImage(url: item.image, borderRadius: 99),
+                ),
               ),
             ),
           ],

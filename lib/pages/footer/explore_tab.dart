@@ -14,6 +14,7 @@ import 'package:FishMark/mock/explore_data.dart';
 import 'package:FishMark/pages/explore/fish_guide_list_page.dart';
 import 'package:FishMark/provider/tab_provider.dart';
 import 'package:FishMark/utils/location_permission_util.dart';
+import 'package:FishMark/widgets/catch_feed_card.dart';
 import 'package:FishMark/widgets/net_image.dart';
 import 'package:FishMark/widgets/tdt_tile_layers.dart';
 import 'package:FishMark/widgets/ui_kit.dart';
@@ -25,7 +26,6 @@ const Color _kMapBg = Color(0xFFE6E8EB);
 const Color _kPinGreen = Color(0xFF3EB549);
 const Color _kPinRed = Color(0xFFF04545);
 const Color _kCardDark = Color(0xFF1C1F21);
-const Color _kPawBg = Color(0xFFE9A254);
 
 enum _ExploreMode { map, detail }
 
@@ -1025,7 +1025,7 @@ class _ExploreTabState extends State<ExploreTab> with WidgetsBindingObserver {
     );
   }
 
-  // 打卡渔获双列卡片
+  // 打卡渔获双列卡片（统一组件，样式同首页渔获卡）
   Widget _buildCatchCards(ExploreSpot spot) {
     final record = spot.record;
     final photos = [
@@ -1038,7 +1038,17 @@ class _ExploreTabState extends State<ExploreTab> with WidgetsBindingObserver {
         for (var i = 0; i < photos.length; i++) ...[
           if (i > 0) SizedBox(width: 12.w),
           Expanded(
-            child: _CatchCard(record: record, photo: photos[i]),
+            child: CatchFeedCard(
+              image: photos[i],
+              fishName: record.fishName,
+              location: record.place,
+              length: record.length,
+              weight: record.weight,
+              avatar: record.avatar,
+              userName: record.user,
+              likes: 128,
+              height: 265,
+            ),
           ),
         ],
       ],
@@ -1081,42 +1091,6 @@ class _ColoredPawPainter extends CustomPainter {
   @override
   bool shouldRepaint(covariant _ColoredPawPainter oldDelegate) =>
       oldDelegate.color != color;
-}
-
-/// 爪印圆钮（详情卡右侧打卡按钮）
-class _PawButton extends StatelessWidget {
-  final double size;
-  final Color background;
-  final Color iconColor;
-  final VoidCallback? onTap;
-
-  const _PawButton({
-    required this.size,
-    required this.background,
-    required this.iconColor,
-    this.onTap,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: onTap,
-      child: SvgPicture.asset(
-        'assets/icons/paw_badge.svg',
-        width: size,
-        height: size,
-        fit: BoxFit.contain,
-        // 资源缺失时兜底：底色圆 + 自绘爪印
-        errorBuilder: (_, _, _) => Container(
-          width: size,
-          height: size,
-          decoration: BoxDecoration(shape: BoxShape.circle, color: background),
-          padding: EdgeInsets.all(size * 0.22),
-          child: CustomPaint(painter: _ColoredPawPainter(color: iconColor)),
-        ),
-      ),
-    );
-  }
 }
 
 /// 停车状态圆点（绿=有停车场 / 红=没有停车场）
@@ -1185,151 +1159,6 @@ class _FishTag extends StatelessWidget {
 }
 
 /// 打卡渔获卡（竖版大图 + 底部内容叠加：鱼名/地点/CM·KG lime 数字/作者行，对照设计稿）
-class _CatchCard extends StatelessWidget {
-  final ExploreRecord record;
-  final String photo;
-
-  const _CatchCard({required this.record, required this.photo});
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      height: 265.w,
-      clipBehavior: Clip.antiAlias,
-      decoration: BoxDecoration(borderRadius: BorderRadius.circular(14.r)),
-      child: Stack(
-        children: [
-          NetImage(url: photo, width: double.infinity, height: double.infinity),
-          Positioned.fill(
-            child: DecoratedBox(
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  begin: Alignment.topCenter,
-                  end: Alignment.bottomCenter,
-                  stops: const [0.35, 1],
-                  colors: [
-                    Colors.transparent,
-                    Colors.black.withValues(alpha: 0.72),
-                  ],
-                ),
-              ),
-            ),
-          ),
-          Positioned(
-            left: 12.w,
-            right: 12.w,
-            bottom: 10.w,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  record.fishName,
-                  style: TextStyle(
-                    fontSize: 16.sp,
-                    fontWeight: FontWeight.w700,
-                    color: Colors.white,
-                  ),
-                ),
-                SizedBox(height: 4.w),
-                Row(
-                  children: [
-                    Icon(
-                      RemixIcons.map_pin_fill,
-                      size: 11.w,
-                      color: Colors.white,
-                    ),
-                    SizedBox(width: 3.w),
-                    Expanded(
-                      child: Text(
-                        record.place,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(fontSize: 11.sp, color: Colors.white),
-                      ),
-                    ),
-                  ],
-                ),
-                SizedBox(height: 8.w),
-                Row(
-                  children: [
-                    Image.asset(
-                      'assets/icons/cm_white.png',
-                      width: 13.w,
-                      height: 13.w,
-                      errorBuilder: (_, _, _) => const SizedBox(),
-                    ),
-                    SizedBox(width: 4.w),
-                    Text(
-                      _numOnly(record.length),
-                      style: TextStyle(
-                        fontSize: 14.sp,
-                        fontWeight: FontWeight.w800,
-                        color: Constants.LIME,
-                      ),
-                    ),
-                    SizedBox(width: 10.w),
-                    Image.asset(
-                      'assets/icons/kg_white.png',
-                      width: 13.w,
-                      height: 13.w,
-                      errorBuilder: (_, _, _) => const SizedBox(),
-                    ),
-                    SizedBox(width: 4.w),
-                    Text(
-                      _numOnly(record.weight),
-                      style: TextStyle(
-                        fontSize: 14.sp,
-                        fontWeight: FontWeight.w800,
-                        color: Constants.LIME,
-                      ),
-                    ),
-                  ],
-                ),
-                SizedBox(height: 10.w),
-                Container(
-                  height: 0.5.w,
-                  color: Colors.white.withValues(alpha: 0.22),
-                ),
-                SizedBox(height: 8.w),
-                Row(
-                  children: [
-                    NetAvatar(url: record.avatar, size: 18),
-                    SizedBox(width: 6.w),
-                    Expanded(
-                      child: Text(
-                        record.user,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(fontSize: 11.sp, color: Colors.white),
-                      ),
-                    ),
-                    Image.asset(
-                      'assets/icons/like.png',
-                      width: 13.w,
-                      height: 13.w,
-                      errorBuilder: (_, _, _) => const SizedBox(),
-                    ),
-                    SizedBox(width: 3.w),
-                    Text(
-                      '128',
-                      style: TextStyle(fontSize: 11.sp, color: Colors.white),
-                    ),
-                  ],
-                ),
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  String _numOnly(String v) {
-    final match = RegExp(r'[\d.]+').firstMatch(v);
-    return match?.group(0) ?? v;
-  }
-}
-
 /// 左上角鱼种图鉴入口卡片
 class _FishGuideEntry extends StatelessWidget {
   final VoidCallback? onTap;
@@ -1440,15 +1269,11 @@ class _ZoomCard extends StatelessWidget {
 class _CircleIconButton extends StatelessWidget {
   final double size;
   final IconData icon;
-  final double iconSize;
-  final Color background;
   final VoidCallback? onTap;
 
   const _CircleIconButton({
     required this.size,
     required this.icon,
-    this.iconSize = 20,
-    this.background = Colors.white,
     this.onTap,
   });
 
@@ -1461,7 +1286,7 @@ class _CircleIconButton extends StatelessWidget {
         height: size,
         decoration: BoxDecoration(
           shape: BoxShape.circle,
-          color: background,
+          color: Colors.white,
           boxShadow: [
             BoxShadow(
               color: Colors.black.withValues(alpha: 0.08),
@@ -1469,7 +1294,7 @@ class _CircleIconButton extends StatelessWidget {
             ),
           ],
         ),
-        child: Icon(icon, size: iconSize.w, color: Constants.INK),
+        child: Icon(icon, size: 20.w, color: Constants.INK),
       ),
     );
   }
