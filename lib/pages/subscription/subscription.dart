@@ -7,7 +7,6 @@ import 'package:remixicon/remixicon.dart';
 import 'package:FishMark/config/global.dart';
 import 'package:FishMark/mock/mine_data.dart';
 import 'package:FishMark/widgets/net_image.dart';
-import 'package:FishMark/widgets/ui_kit.dart';
 
 /// @desc 6.1 订阅系统 - 会员中心（深蓝底 + 用户条 + 月/年切换 + 三档套餐卡 + 权益对比表 + 金色开通按钮）
 class SubscriptionPage extends StatefulWidget {
@@ -19,10 +18,8 @@ class SubscriptionPage extends StatefulWidget {
 
 class _SubscriptionPageState extends State<SubscriptionPage> {
   static const Color _gold = Color(0xFFE8B34B);
-  static const Color _goldLight = Color(0xFFF0C060);
   static const Color _navy = Color(0xFF0E1B2E);
   static const Color _panel = Color(0xFF16233A);
-  static const Color _panelLine = Color(0xFF24334E);
 
   /// 套餐档位（对照设计稿：FREE / PRO / MASTER）
   static const _planEn = ['FREE', 'PRO', 'MASTER'];
@@ -126,7 +123,7 @@ class _SubscriptionPageState extends State<SubscriptionPage> {
                           _buildUserInfo(),
                           SizedBox(height: 18.w),
                           _buildBillingSegment(),
-                          SizedBox(height: 40.w),
+                          SizedBox(height: 20.w),
                           _buildPlanCards(),
                           SizedBox(height: 28.w),
                           _buildBenefitTable(),
@@ -332,11 +329,11 @@ class _SubscriptionPageState extends State<SubscriptionPage> {
     );
   }
 
-  // ===== 三档套餐卡：FREE / PRO / MASTER（金属徽章图悬浮卡顶）=====
+  // ===== 三档套餐卡：FREE / PRO / MASTER（金属徽章图顶部突出一部分）=====
   static const _emblemAssets = [
     'assets/images/badge_shield_blue.png',
-    'assets/images/badge_shield_gold.png',
     'assets/images/badge_hex_gold.png',
+    'assets/images/badge_shield_gold.png',
   ];
 
   Widget _buildPlanCards() {
@@ -358,130 +355,112 @@ class _SubscriptionPageState extends State<SubscriptionPage> {
   Widget _buildPlanCard(int index) {
     final active = index == _planIndex;
 
-    BoxDecoration cardDecoration;
-    Color enColor;
-    Color cnColor;
-    Color priceColor;
-    Color unitColor;
+    // 卡片配色（对照设计稿：FREE 蓝 / PRO 金 / MASTER 黑金；背景先用渐变色，后续替换为图）
+    List<Color> gradient;
+    Color borderColor;
+    Color textColor;
     switch (index) {
-      case 1: // PRO：金色渐变
-        cardDecoration = BoxDecoration(
-          gradient: const LinearGradient(
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-            colors: [Color(0xFFF6D488), Color(0xFFD9A32F)],
-          ),
-          borderRadius: BorderRadius.circular(14.r),
-          border: Border.all(
-            color: active ? const Color(0xFFFFE9B8) : Colors.transparent,
-            width: 1.5.w,
-          ),
-          boxShadow: active
-              ? [
-                  BoxShadow(
-                    color: _gold.withValues(alpha: 0.4),
-                    blurRadius: 16.w,
-                    offset: Offset(0, 6.w),
-                  ),
-                ]
-              : null,
-        );
-        enColor = const Color(0xFF5A400D);
-        cnColor = const Color(0xFF7A5A14);
-        priceColor = const Color(0xFF3D2B05);
-        unitColor = const Color(0xFF8A6B2C);
+      case 1: // PRO：黑色
+        gradient = [Color(0xFFF2D389), Color(0xFFC08E2B)];
+        borderColor = Color(0xFFFFE9B8);
+        textColor = Color.fromRGBO(234, 168, 63, 1);
         break;
-      case 2: // MASTER：铜金渐变（对照设计稿）
-        cardDecoration = BoxDecoration(
-          gradient: const LinearGradient(
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-            colors: [Color(0xFFDDBA6E), Color(0xFFA87E2B)],
-          ),
-          borderRadius: BorderRadius.circular(14.r),
-          border: Border.all(
-            color: active ? const Color(0xFFFFE9B8) : Colors.transparent,
-            width: 1.5.w,
-          ),
-        );
-        enColor = const Color(0xFF3D2B05);
-        cnColor = Colors.white.withValues(alpha: 0.85);
-        priceColor = Colors.white;
-        unitColor = Colors.white.withValues(alpha: 0.75);
+      case 2: // MASTER：金
+        gradient = const [Color(0xFF2A251C), Color(0xFF0B0A08)];
+        borderColor = Color.fromARGB(255, 249, 232, 201);
+        textColor = Color.fromRGBO(255, 228, 179, 1);
         break;
-      default: // FREE：蓝银
-        cardDecoration = BoxDecoration(
-          gradient: const LinearGradient(
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-            colors: [Color(0xFFAEBBD0), Color(0xFF7C8AA3)],
-          ),
-          borderRadius: BorderRadius.circular(14.r),
-          border: Border.all(
-            color: active ? Colors.white : Colors.transparent,
-            width: 1.5.w,
-          ),
-        );
-        enColor = const Color(0xFF1D2635);
-        cnColor = const Color(0xFF3C4658);
-        priceColor = const Color(0xFF141A26);
-        unitColor = const Color(0xFF3C4658);
-        break;
+      default: // FREE：蓝
+        gradient = [Color(0xFF819FC6), Color(0xFF2F4E7C)];
+        borderColor = Color(0xFFB7CBE4);
+        textColor = Color.fromRGBO(195, 222, 255, 1);
     }
 
     return GestureDetector(
       onTap: () => setState(() => _planIndex = index),
-      child: Column(
+      child: Stack(
+        clipBehavior: Clip.none,
+        alignment: Alignment.topCenter,
         children: [
-          // 金属徽章图（悬浮卡片顶部，对照设计稿）
-          Image.asset(
-            _emblemAssets[index],
-            width: 52.w,
-            height: 52.w,
-            fit: BoxFit.contain,
-            errorBuilder: (_, _, _) => SizedBox(height: 40.w),
-          ),
-          SizedBox(height: 8.w),
+          // 卡片主体（顶部预留徽章重叠空间）
           Container(
-            height: 118.w,
-            padding: EdgeInsets.symmetric(horizontal: 10.w),
-            decoration: cardDecoration,
+            margin: EdgeInsets.only(top: 30.w),
+            height: 132.w,
+            padding: EdgeInsets.fromLTRB(8.w, 24.w, 8.w, 12.w),
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                colors: gradient,
+              ),
+              borderRadius: BorderRadius.circular(14.r),
+              border: Border.all(
+                color: active
+                    ? borderColor
+                    : borderColor.withValues(alpha: 0.4),
+                width: active ? 1.5.w : 1.w,
+              ),
+              boxShadow: active
+                  ? [
+                      BoxShadow(
+                        color: _gold.withValues(alpha: 0.35),
+                        blurRadius: 16.w,
+                        offset: Offset(0, 6.w),
+                      ),
+                    ]
+                  : null,
+            ),
             child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                Text(
-                  _planEn[index],
-                  style: TextStyle(
-                    fontSize: 17.sp,
-                    fontWeight: FontWeight.w900,
-                    fontStyle: FontStyle.italic,
-                    letterSpacing: 0.5,
-                    color: enColor,
+                // 标题：FREE 体验版（英文斜体粗体 + 中文）
+                Text.rich(
+                  TextSpan(
+                    children: [
+                      TextSpan(
+                        text: _planEn[index],
+                        style: TextStyle(
+                          fontSize: 16.sp,
+                          fontWeight: FontWeight.w900,
+                          fontStyle: FontStyle.italic,
+                          // letterSpacing: 0.5,
+                          color: textColor,
+                        ),
+                      ),
+                      TextSpan(text: ' '),
+                      TextSpan(
+                        text: MineData.vipPlans[index].name,
+                        style: TextStyle(
+                          fontSize: 11.5.sp,
+                          fontWeight: FontWeight.w600,
+                          color: textColor,
+                        ),
+                      ),
+                    ],
                   ),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                 ),
-                SizedBox(height: 2.w),
-                Text(
-                  MineData.vipPlans[index].name,
-                  style: TextStyle(fontSize: 11.sp, color: cnColor),
-                ),
-                SizedBox(height: 14.w),
+                // 价格：斜体大数字 /月
                 Text.rich(
                   TextSpan(
                     children: [
                       TextSpan(
                         text: _planPrices[index],
                         style: TextStyle(
-                          fontSize: 22.sp,
+                          fontSize: 24.sp,
                           fontWeight: FontWeight.w900,
-                          color: priceColor,
+                          fontStyle: FontStyle.italic,
+                          height: 1,
+                          color: textColor,
                         ),
                       ),
+                      const TextSpan(text: ' '),
                       TextSpan(
-                        text: ' /月',
+                        text: Global.t('/月', '/mo'),
                         style: TextStyle(
                           fontSize: 11.sp,
                           fontWeight: FontWeight.w600,
-                          color: unitColor,
+                          color: textColor.withValues(alpha: 0.8),
                         ),
                       ),
                     ],
@@ -490,23 +469,81 @@ class _SubscriptionPageState extends State<SubscriptionPage> {
               ],
             ),
           ),
+          // 金属徽章图（悬浮卡片顶部，对照设计稿）
+          Positioned(
+            top: 0,
+            child: Image.asset(
+              _emblemAssets[index],
+              width: 80.w,
+              height: 80.w,
+              fit: BoxFit.contain,
+              errorBuilder: (_, _, _) => SizedBox(height: 40.w),
+            ),
+          ),
         ],
       ),
     );
   }
 
   // ===== 权益对比表 =====
+  // 表头背景
+  static const _tableHeadTop = Color.fromRGBO(57, 89, 127, 1);
+  static const _tableHeadBottom = Color.fromRGBO(57, 89, 127, 1);
+  // 表格描边
+  static const _tableBorder = Color.fromRGBO(28, 55, 84, 1);
+
+  /// 会员金渐变文字 / 图标 (统一使用)
+  Widget _goldGradient({
+    required Widget child,
+    // 图标一般从左上到右下，文字稍微倾斜
+    Alignment begin = Alignment.bottomLeft,
+    Alignment end = Alignment.topRight,
+  }) {
+    return ShaderMask(
+      blendMode: BlendMode.srcIn,
+      shaderCallback: (bounds) => LinearGradient(
+        begin: begin,
+        end: end,
+        colors: const [Color(0xFFFFB01D), Color(0xFFFFF5C8), Color(0xFFFFB01D)],
+        stops: const [0, 0.5, 1],
+      ).createShader(bounds),
+      child: child,
+    );
+  }
+
   Widget _buildBenefitTable() {
-    Widget headerCell(String text, Color color, {int flex = 1}) => Expanded(
-      flex: flex,
-      child: Text(
-        text,
-        textAlign: TextAlign.center,
-        style: TextStyle(
-          fontSize: 12.sp,
-          fontWeight: FontWeight.w700,
-          color: color,
+    // 表头单元格：加上贯穿的竖线
+    Widget headerCell(String text, int col) => Expanded(
+      flex: col == 0 ? 2 : 1,
+      child: Container(
+        height: double.infinity,
+        alignment: Alignment.center,
+        decoration: BoxDecoration(
+          // 表头的后三列也加上左侧竖线，且稍微加粗到 0.8 保证可见度
+          border: col > 0
+              ? const Border(left: BorderSide(color: _tableBorder, width: 0.8))
+              : null,
         ),
+        child: col >= 2
+            ? _goldGradient(
+                child: Text(
+                  text,
+                  style: TextStyle(
+                    fontSize: 12.sp,
+                    fontWeight: FontWeight.w700,
+                    color: Colors.white, // 占位色
+                  ),
+                ),
+              )
+            : Text(
+                text,
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  fontSize: 12.sp,
+                  fontWeight: FontWeight.w700,
+                  color: col == 0 ? Colors.white : const Color(0xFFD7E1F0),
+                ),
+              ),
       ),
     );
 
@@ -516,51 +553,56 @@ class _SubscriptionPageState extends State<SubscriptionPage> {
         decoration: BoxDecoration(
           color: _panel,
           borderRadius: BorderRadius.circular(14.r),
-          border: Border.all(color: _panelLine),
+          border: Border.all(color: _tableBorder, width: 1),
         ),
         clipBehavior: Clip.antiAlias,
         child: Column(
           children: [
-            // 表头
+            // ====== 表头 ======
             Container(
               height: 44.w,
-              color: const Color(0xFF101B30),
-              padding: EdgeInsets.symmetric(horizontal: 16.w),
+              decoration: const BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: [_tableHeadTop, _tableHeadBottom],
+                ),
+              ),
               child: Row(
                 children: [
-                  headerCell('权益对比', Colors.white, flex: 2),
-                  headerCell('体验版', const Color(0xFF8A94A8)),
-                  headerCell('专业版', _goldLight),
-                  headerCell('大师版', _goldLight),
+                  headerCell('权益对比', 0),
+                  headerCell('体验版', 1),
+                  headerCell('专业版', 2),
+                  headerCell('大师版', 3),
                 ],
               ),
             ),
-            // 数据行
+            // ====== 数据行 ======
             for (int r = 0; r < _benefitRows.length; r++)
               Container(
-                decoration: BoxDecoration(
-                  color: r.isOdd
-                      ? Colors.white.withValues(alpha: 0.02)
-                      : Colors.transparent,
+                decoration: const BoxDecoration(
                   border: Border(
-                    top: BorderSide(color: _panelLine, width: 0.5.w),
+                    top: BorderSide(color: _tableBorder, width: 0.5),
                   ),
                 ),
-                padding: EdgeInsets.symmetric(horizontal: 16.w),
                 child: SizedBox(
                   height: 40.w,
                   child: Row(
                     children: [
                       Expanded(
                         flex: 2,
-                        child: Text(
-                          _benefitRows[r][0],
-                          style: TextStyle(
-                            fontSize: 12.5.sp,
-                            color: Colors.white.withValues(alpha: 0.92),
+                        child: Container(
+                          alignment: Alignment.center,
+                          child: Text(
+                            _benefitRows[r][0],
+                            textAlign: TextAlign.center,
+                            style: TextStyle(
+                              fontSize: 12.5.sp,
+                              color: Colors.white.withValues(alpha: 0.92),
+                            ),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
                           ),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
                         ),
                       ),
                       for (int c = 1; c < 4; c++)
@@ -575,37 +617,58 @@ class _SubscriptionPageState extends State<SubscriptionPage> {
     );
   }
 
-  /// 表格取值单元格（✓ → 图标；无限/更多 → 金色文字；有限 → 白色；-- → 灰色）
+  /// 表格取值单元格（带贯穿竖线）
   Widget _valueCellFor(String v, int col) {
     final isCheck = v == '✓';
     final gold = col >= 2;
-    final color = isCheck
-        ? _goldLight
-        : gold
-        ? _goldLight
-        : v == '--'
-        ? const Color(0xFF5B6680)
-        : Colors.white;
-    return Expanded(
-      child: SizedBox(
-        height: 40.w,
-        child: Center(
-          child: isCheck
-              ? Icon(RemixIcons.check_line, size: 16.w, color: _goldLight)
-              : Text(
-                  v,
-                  style: TextStyle(
-                    fontSize: 12.sp,
-                    fontWeight: FontWeight.w600,
-                    color: color,
-                  ),
-                ),
+
+    Widget content;
+    if (isCheck) {
+      // v 符号：用 ShaderMask 包裹 Icon
+      content = _goldGradient(
+        begin: Alignment.topLeft,
+        end: Alignment.bottomRight,
+        child: Icon(
+          RemixIcons.check_fill,
+          size: 18.w,
+          color: Colors.white, // 占位色
         ),
+      );
+    } else if (gold) {
+      content = _goldGradient(
+        child: Text(
+          v,
+          style: TextStyle(
+            fontSize: 12.sp,
+            fontWeight: FontWeight.w700,
+            color: Colors.white,
+          ),
+        ),
+      );
+    } else {
+      content = Text(
+        v,
+        style: TextStyle(
+          fontSize: 12.sp,
+          fontWeight: FontWeight.w600,
+          color: v == '--' ? const Color(0xFF5B6680) : Colors.white,
+        ),
+      );
+    }
+
+    return Expanded(
+      child: Container(
+        height: double.infinity,
+        alignment: Alignment.center,
+        decoration: const BoxDecoration(
+          border: Border(left: BorderSide(color: _tableBorder, width: 0.5)),
+        ),
+        child: content,
       ),
     );
   }
 
-  // ===== 底部开通按钮 =====
+  // ===== 底部开通按钮 (保持不变) =====
   Widget _buildSubscribeButton() {
     final billing = MineData.vipBillings[_billingIndex];
     return GestureDetector(
