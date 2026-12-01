@@ -1,6 +1,7 @@
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:remixicon/remixicon.dart';
 
 import 'package:FishMark/config/constants.dart';
@@ -35,6 +36,113 @@ class ViewAllPill extends StatelessWidget {
             style: TextStyle(fontSize: 12.sp, color: Constants.GRAY),
           ),
         ),
+      ),
+    );
+  }
+}
+
+/// 黑色数据条：多列统计（荧光绿图标 + 斜体数字 + 幽灵单位水印 + 标签）
+/// stats 项结构：{'value': '128', 'ghost': 'PCS', 'label': '累计渔获'}
+class StatsBar extends StatelessWidget {
+  final List<Map<String, String>> stats;
+  final double height;
+  final EdgeInsetsGeometry? margin;
+
+  const StatsBar({
+    super.key,
+    required this.stats,
+    this.height = 90,
+    this.margin,
+  });
+
+  // 蓝湖导出荧光绿图标（末列为图表 icon，稍矮）
+  static const _icons = [
+    'assets/icons/fish_sunfish_lime.svg',
+    'assets/icons/cm_scale_lime.svg',
+    'assets/icons/kg_lime.svg',
+    'assets/icons/chart_lime.svg',
+  ];
+  static const _iconHeights = [18.0, 18.0, 18.0, 16.0];
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      height: height.w,
+      margin: margin ?? EdgeInsets.symmetric(horizontal: 16.w),
+      padding: EdgeInsets.symmetric(horizontal: 6.w),
+      decoration: BoxDecoration(
+        color: Colors.black,
+        borderRadius: BorderRadius.circular(4.r),
+      ),
+      child: Row(
+        children: [
+          for (int i = 0; i < stats.length; i++) ...[
+            if (i > 0)
+              Container(
+                width: 1.w,
+                height: 56.w,
+                color: Colors.white.withValues(alpha: 0.14),
+              ),
+            Expanded(
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  SvgPicture.asset(
+                    _icons[i % _icons.length],
+                    width: 18.w,
+                    height: _iconHeights[i % _iconHeights.length].w,
+                  ),
+                  SizedBox(height: 2.w),
+                  // 斜体数字 + 幽灵单位水印（水印贴在图标正下方，整体压低）
+                  SizedBox(
+                    height: 28.w,
+                    width: double.infinity,
+                    child: Stack(
+                      alignment: Alignment.center,
+                      clipBehavior: Clip.none,
+                      children: [
+                        Positioned(
+                          top: -8.w,
+                          left: 0,
+                          right: 0,
+                          child: Text(
+                            stats[i]['ghost']!,
+                            textAlign: TextAlign.center,
+                            style: TextStyle(
+                              fontSize: 28.sp,
+                              fontWeight: FontWeight.w900,
+                              fontStyle: FontStyle.italic,
+                              letterSpacing: -0.5,
+                              height: 1,
+                              color: Colors.white.withValues(alpha: 0.15),
+                            ),
+                          ),
+                        ),
+                        Text(
+                          stats[i]['value']!,
+                          style: TextStyle(
+                            fontSize: 21.sp,
+                            fontWeight: FontWeight.w800,
+                            fontStyle: FontStyle.italic,
+                            color: Colors.white,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  SizedBox(height: 2.w),
+                  Text(
+                    stats[i]['label']!,
+                    style: TextStyle(
+                      fontSize: 11.sp,
+                      color: Colors.white.withValues(alpha: 0.68),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ],
       ),
     );
   }

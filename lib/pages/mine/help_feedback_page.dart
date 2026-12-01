@@ -18,7 +18,6 @@ class HelpFeedbackPage extends StatelessWidget {
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: SystemUiOverlayStyle.light,
       child: Scaffold(
-        backgroundColor: Constants.INPUT_BG,
         body: Stack(
           // 强制撑满：Stack 内唯一非定位子（导航行）不撑宽，否则整个 Stack 塌缩
           fit: StackFit.expand,
@@ -42,7 +41,9 @@ class HelpFeedbackPage extends StatelessWidget {
               child: Container(
                 decoration: BoxDecoration(
                   color: Constants.INPUT_BG,
-                  borderRadius: BorderRadius.vertical(top: Radius.circular(24.r)),
+                  borderRadius: BorderRadius.vertical(
+                    top: Radius.circular(12.r),
+                  ),
                 ),
                 padding: EdgeInsets.fromLTRB(16.w, 24.w, 16.w, 24.w),
                 child: _buildMenuCard(context),
@@ -97,17 +98,16 @@ class HelpFeedbackPage extends StatelessWidget {
   Widget _buildMenuCard(BuildContext context) {
     final rows = <(IconData, String, VoidCallback)>[
       (
-        RemixIcons.question_mark,
+        RemixIcons.question_line,
         Global.t('常见问题', 'FAQ'),
-        () => Navigator.of(context).push(
-              MaterialPageRoute(builder: (_) => const _FaqListPage()),
-            ),
+        () => Navigator.of(
+          context,
+        ).push(MaterialPageRoute(builder: (_) => const _FaqListPage())),
       ),
       (
         RemixIcons.book_open_line,
         Global.t('使用指南', 'Guide'),
-        () => Fluttertoast.showToast(
-            msg: Global.t('使用指南（演示）', 'Guide (demo)')),
+        () => Fluttertoast.showToast(msg: Global.t('使用指南（演示）', 'Guide (demo)')),
       ),
       (
         RemixIcons.edit_box_line,
@@ -123,7 +123,7 @@ class HelpFeedbackPage extends StatelessWidget {
     return Container(
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(16.r),
+        borderRadius: BorderRadius.circular(4.r),
       ),
       child: Column(
         children: List.generate(rows.length, (index) {
@@ -163,8 +163,11 @@ class HelpFeedbackPage extends StatelessWidget {
                 ),
               ),
             ),
-            Icon(RemixIcons.arrow_right_s_line,
-                size: 20.w, color: const Color(0xFFB8BCC4)),
+            Icon(
+              RemixIcons.arrow_right_s_line,
+              size: 20.w,
+              color: const Color(0xFFB8BCC4),
+            ),
           ],
         ),
       ),
@@ -184,7 +187,11 @@ class HelpFeedbackPage extends StatelessWidget {
       builder: (sheetContext) {
         return Padding(
           padding: EdgeInsets.fromLTRB(
-              20.w, 20.w, 20.w, 20.w + MediaQuery.of(sheetContext).viewInsets.bottom),
+            20.w,
+            20.w,
+            20.w,
+            20.w + MediaQuery.of(sheetContext).viewInsets.bottom,
+          ),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -211,10 +218,14 @@ class HelpFeedbackPage extends StatelessWidget {
                     borderSide: BorderSide.none,
                   ),
                   counterText: '',
-                  hintText: Global.t('请描述您遇到的问题或建议…',
-                      'Describe your issue or suggestion…'),
-                  hintStyle:
-                      TextStyle(fontSize: 14.sp, color: Constants.GRAY_LIGHT),
+                  hintText: Global.t(
+                    '请描述您遇到的问题或建议…',
+                    'Describe your issue or suggestion…',
+                  ),
+                  hintStyle: TextStyle(
+                    fontSize: 14.sp,
+                    color: Constants.GRAY_LIGHT,
+                  ),
                 ),
               ),
               SizedBox(height: 14.w),
@@ -224,14 +235,17 @@ class HelpFeedbackPage extends StatelessWidget {
                 onPressed: () {
                   if (controller.text.trim().isEmpty) {
                     Fluttertoast.showToast(
-                        msg: Global.t(
-                            '请先填写反馈内容', 'Please write something first'));
+                      msg: Global.t('请先填写反馈内容', 'Please write something first'),
+                    );
                     return;
                   }
                   Navigator.of(sheetContext).pop();
                   Fluttertoast.showToast(
-                      msg: Global.t(
-                          '感谢您的反馈（演示）', 'Thanks for your feedback (demo)'));
+                    msg: Global.t(
+                      '感谢您的反馈（演示）',
+                      'Thanks for your feedback (demo)',
+                    ),
+                  );
                 },
               ),
             ],
@@ -338,7 +352,9 @@ class _FaqListPageState extends State<_FaqListPage> {
                     child: Text(
                       Global.t('没有更多了', 'No more'),
                       style: TextStyle(
-                          fontSize: 12.5.sp, color: Constants.GRAY_LIGHT),
+                        fontSize: 12.5.sp,
+                        color: Constants.GRAY_LIGHT,
+                      ),
                     ),
                   ),
                 ),
@@ -375,8 +391,11 @@ class _FaqListPageState extends State<_FaqListPage> {
                   left: 10.w,
                   child: IconButton(
                     onPressed: () => Navigator.of(context).maybePop(),
-                    icon: Icon(RemixIcons.arrow_left_s_line,
-                        size: 26.w, color: Constants.INK),
+                    icon: Icon(
+                      RemixIcons.arrow_left_s_line,
+                      size: 26.w,
+                      color: Constants.INK,
+                    ),
                   ),
                 ),
               ],
@@ -392,7 +411,7 @@ class _FaqListPageState extends State<_FaqListPage> {
     return Container(
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(16.r),
+        borderRadius: BorderRadius.circular(4.r),
       ),
       child: Column(
         children: List.generate(_faqs.length, (index) {
@@ -414,8 +433,11 @@ class _FaqListPageState extends State<_FaqListPage> {
                         ),
                       ),
                     ),
-                    Icon(RemixIcons.question_answer_line,
-                        size: 16.w, color: const Color(0xFFB8BCC4)),
+                    Icon(
+                      RemixIcons.question_answer_line,
+                      size: 16.w,
+                      color: const Color(0xFFB8BCC4),
+                    ),
                   ],
                 ),
               ),

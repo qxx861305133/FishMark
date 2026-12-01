@@ -12,6 +12,7 @@ import 'package:FishMark/pages/medal/medal_achieved_sheet.dart';
 import 'package:FishMark/pages/notification/notification_page.dart';
 import 'package:FishMark/widgets/catch_feed_card.dart';
 import 'package:FishMark/widgets/net_image.dart';
+import 'package:FishMark/widgets/ui_kit.dart';
 
 /// @desc 1.1.1 首页（方案4 1:1：暗色头图照片 + 黑色数据条圆角4 + 挑战徽章卡 +
 /// 赛事 banner 圆角4 + 渔获双列内容叠加卡；素材均从蓝湖设计稿导出）
@@ -168,7 +169,8 @@ class _HomeTabState extends State<HomeTab> {
               'assets/images/home_hero_clean.png',
               fit: BoxFit.cover,
               alignment: Alignment.topCenter,
-              errorBuilder: (_, _, _) => Container(color: const Color(0xFF17191B)),
+              errorBuilder: (_, _, _) =>
+                  Container(color: const Color(0xFF17191B)),
             ),
           ),
         ),
@@ -265,11 +267,7 @@ class _HomeTabState extends State<HomeTab> {
           ),
         ),
         // 铃铛按钮
-        Positioned(
-          left: 344.w,
-          top: top + 18.w,
-          child: _buildBell(),
-        ),
+        Positioned(left: 344.w, top: top + 18.w, child: _buildBell()),
         // 下方内容（统计卡一半叠在头图上、一半在背景上，对照设计稿）
         Padding(
           padding: EdgeInsets.only(top: (_kHeroH - _kStatsH / 2).w),
@@ -308,12 +306,11 @@ class _HomeTabState extends State<HomeTab> {
 
   /// 铃铛按钮：圆形深色背景 + 白铃铛 + 右上绿点（对照设计稿）
   Widget _buildBell() {
-    final unread =
-        DesignData.officialMessages.where((m) => m.unread).length;
+    final unread = DesignData.officialMessages.where((m) => m.unread).length;
     return GestureDetector(
-      onTap: () => Navigator.of(context).push(
-        MaterialPageRoute(builder: (_) => const NotificationPage()),
-      ),
+      onTap: () => Navigator.of(
+        context,
+      ).push(MaterialPageRoute(builder: (_) => const NotificationPage())),
       behavior: HitTestBehavior.opaque,
       child: Container(
         width: 36.w,
@@ -331,8 +328,11 @@ class _HomeTabState extends State<HomeTab> {
           clipBehavior: Clip.none,
           alignment: Alignment.center,
           children: [
-            Icon(RemixIcons.notification_3_fill,
-                size: 17.w, color: Colors.white),
+            Icon(
+              RemixIcons.notification_3_fill,
+              size: 17.w,
+              color: Colors.white,
+            ),
             if (unread > 0)
               Positioned(
                 top: 2.w,
@@ -358,89 +358,7 @@ class _HomeTabState extends State<HomeTab> {
 
   /// 黑色数据条：4 列统计，圆角 4（绿 icon + 斜体数字 + 幽灵单位水印 + 标签）
   Widget _buildStatsBar() {
-    final icons = <Widget>[
-      Image.asset('assets/icons/fish_sunfish_lime.png',
-          width: 18.w, height: 18.w),
-      Image.asset('assets/icons/cm_scale_lime.png',
-          width: 18.w, height: 18.w),
-      Image.asset('assets/icons/kg_lime.png', width: 18.w, height: 18.w),
-      Image.asset('assets/icons/chart_lime.png', width: 18.w, height: 16.w),
-    ];
-    return Container(
-      height: _kStatsH.w,
-      margin: EdgeInsets.symmetric(horizontal: 16.w),
-      padding: EdgeInsets.symmetric(horizontal: 6.w),
-      decoration: BoxDecoration(
-        color: Colors.black,
-        borderRadius: BorderRadius.circular(4.r),
-      ),
-      child: Row(
-        children: [
-          for (int i = 0; i < _homeStats.length; i++) ...[
-            if (i > 0)
-              Container(
-                width: 1.w,
-                height: 56.w,
-                color: Colors.white.withValues(alpha: 0.14),
-              ),
-            Expanded(
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  icons[i],
-                  SizedBox(height: 2.w),
-                  // 斜体数字 + 幽灵单位水印（水印贴在图标正下方，整体压低）
-                  SizedBox(
-                    height: 28.w,
-                    width: double.infinity,
-                    child: Stack(
-                      alignment: Alignment.center,
-                      clipBehavior: Clip.none,
-                      children: [
-                        Positioned(
-                          top: -8.w,
-                          left: 0,
-                          right: 0,
-                          child: Text(
-                            _homeStats[i]['ghost']!,
-                            textAlign: TextAlign.center,
-                            style: TextStyle(
-                              fontSize: 28.sp,
-                              fontWeight: FontWeight.w900,
-                              fontStyle: FontStyle.italic,
-                              letterSpacing: -0.5,
-                              height: 1,
-                              color: Colors.white.withValues(alpha: 0.15),
-                            ),
-                          ),
-                        ),
-                      Text(
-                        _homeStats[i]['value']!,
-                        style: TextStyle(
-                          fontSize: 21.sp,
-                          fontWeight: FontWeight.w800,
-                          fontStyle: FontStyle.italic,
-                          color: Colors.white,
-                        ),
-                      ),
-                      ],
-                    ),
-                  ),
-                  SizedBox(height: 2.w),
-                  Text(
-                    _homeStats[i]['label']!,
-                    style: TextStyle(
-                      fontSize: 11.sp,
-                      color: Colors.white.withValues(alpha: 0.68),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ],
-        ],
-      ),
-    );
+    return StatsBar(stats: _homeStats);
   }
 
   /// 我的挑战卡：白底圆角 4，4 个徽章（蓝湖导出图，badge_2/3 自带状态标签）
@@ -474,10 +392,15 @@ class _HomeTabState extends State<HomeTab> {
                     Text(
                       '查看全部',
                       style: TextStyle(
-                          fontSize: 12.sp, color: const Color(0xFF9AA0A6)),
+                        fontSize: 12.sp,
+                        color: const Color(0xFF9AA0A6),
+                      ),
                     ),
-                    Icon(RemixIcons.arrow_right_s_fill,
-                        size: 14.w, color: const Color(0xFF9AA0A6)),
+                    Icon(
+                      RemixIcons.arrow_right_s_fill,
+                      size: 14.w,
+                      color: const Color(0xFF9AA0A6),
+                    ),
                   ],
                 ),
               ),
@@ -504,10 +427,8 @@ class _HomeTabState extends State<HomeTab> {
                               width: 64.w,
                               height: 64.w,
                               fit: BoxFit.contain,
-                              errorBuilder: (_, _, _) => SizedBox(
-                                width: 64.w,
-                                height: 64.w,
-                              ),
+                              errorBuilder: (_, _, _) =>
+                                  SizedBox(width: 64.w, height: 64.w),
                             ),
                             if (_badges[i].containsKey('label'))
                               Container(
@@ -632,9 +553,9 @@ class _HomeTabState extends State<HomeTab> {
   }
 
   void _pushMedalList() {
-    Navigator.of(context).push(
-      MaterialPageRoute(builder: (_) => const MedalListPage()),
-    );
+    Navigator.of(
+      context,
+    ).push(MaterialPageRoute(builder: (_) => const MedalListPage()));
   }
 
   void _showAchieved() {

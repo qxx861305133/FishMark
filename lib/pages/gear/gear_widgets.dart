@@ -36,8 +36,8 @@ class GearTag extends StatelessWidget {
         style: TextStyle(
           fontSize: 11.sp,
           height: 1.0,
-          fontWeight: FontWeight.w500,
-          color: lime ? Constants.INK : kGearSageText,
+          fontWeight: FontWeight.w700,
+          color: lime ? Constants.INK : Constants.TAB_TEXT_COLOR,
         ),
       ),
     );

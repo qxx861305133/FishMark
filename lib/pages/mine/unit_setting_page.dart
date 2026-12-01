@@ -85,7 +85,7 @@ class _UnitSettingPageState extends State<UnitSettingPage> {
       padding: EdgeInsets.all(14.w),
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(16.r),
+        borderRadius: BorderRadius.circular(4.r),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -140,7 +140,7 @@ class _UnitSettingPageState extends State<UnitSettingPage> {
         height: 112.w,
         decoration: BoxDecoration(
           color: selected ? Colors.white : const Color(0xFFEFF1F5),
-          borderRadius: BorderRadius.circular(12.r),
+          borderRadius: BorderRadius.circular(4.r),
           border: selected
               ? Border.all(color: const Color(0xFFD9D9D9), width: 1.2.w)
               : null,

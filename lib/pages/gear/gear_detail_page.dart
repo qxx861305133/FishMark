@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:FishMark/pages/gear/gear_combo_add_page.dart';
 import 'package:remixicon/remixicon.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 
 import 'package:FishMark/config/constants.dart';
 import 'package:FishMark/mock/gear_data.dart';
@@ -63,7 +64,9 @@ class _GearDetailPageState extends State<GearDetailPage> {
                             Container(
                               width: double.infinity,
                               padding: EdgeInsets.symmetric(
-                                  horizontal: 24.w, vertical: 8.w),
+                                horizontal: 24.w,
+                                vertical: 8.w,
+                              ),
                               child: NetImage(
                                 url: gear.image,
                                 width: double.infinity,
@@ -91,8 +94,9 @@ class _GearDetailPageState extends State<GearDetailPage> {
                                     children: [
                                       if (gear.tag.isNotEmpty) ...[
                                         GearTag(
-                                            text: gear.tag,
-                                            lime: gear.limeTag),
+                                          text: gear.tag,
+                                          lime: gear.limeTag,
+                                        ),
                                         SizedBox(width: 10.w),
                                       ],
                                       Expanded(
@@ -101,8 +105,9 @@ class _GearDetailPageState extends State<GearDetailPage> {
                                           maxLines: 1,
                                           overflow: TextOverflow.ellipsis,
                                           style: TextStyle(
-                                              fontSize: 13.sp,
-                                              color: Constants.GRAY),
+                                            fontSize: 13.sp,
+                                            color: Constants.GRAY,
+                                          ),
                                         ),
                                       ),
                                     ],
@@ -126,8 +131,9 @@ class _GearDetailPageState extends State<GearDetailPage> {
                                         for (int c = 0; c < 3; c++) ...[
                                           if (c > 0) SizedBox(width: 12.w),
                                           Expanded(
-                                            child: _specCard(GearData
-                                                .detailSpecs[r * 3 + c]),
+                                            child: _specCard(
+                                              GearData.detailSpecs[r * 3 + c],
+                                            ),
                                           ),
                                         ],
                                       ],
@@ -139,8 +145,7 @@ class _GearDetailPageState extends State<GearDetailPage> {
                             SizedBox(height: 20.w),
                             // 鱼获照片
                             Padding(
-                              padding:
-                                  EdgeInsets.symmetric(horizontal: 16.w),
+                              padding: EdgeInsets.symmetric(horizontal: 16.w),
                               child: Row(
                                 mainAxisAlignment:
                                     MainAxisAlignment.spaceBetween,
@@ -150,7 +155,7 @@ class _GearDetailPageState extends State<GearDetailPage> {
                                       url: url,
                                       width: 84.w,
                                       height: 84.w,
-                                      borderRadius: 8,
+                                      borderRadius: 4,
                                     ),
                                   Container(
                                     width: 84.w,
@@ -158,8 +163,7 @@ class _GearDetailPageState extends State<GearDetailPage> {
                                     alignment: Alignment.center,
                                     decoration: BoxDecoration(
                                       color: Constants.INPUT_BG,
-                                      borderRadius:
-                                          BorderRadius.circular(8.r),
+                                      borderRadius: BorderRadius.circular(4.r),
                                     ),
                                     child: Text(
                                       GearData.detailMoreCount,
@@ -176,8 +180,7 @@ class _GearDetailPageState extends State<GearDetailPage> {
                             SizedBox(height: 20.w),
                             // 备注
                             Padding(
-                              padding:
-                                  EdgeInsets.symmetric(horizontal: 16.w),
+                              padding: EdgeInsets.symmetric(horizontal: 16.w),
                               child: Text(
                                 GearData.detailNote,
                                 style: TextStyle(
@@ -204,52 +207,54 @@ class _GearDetailPageState extends State<GearDetailPage> {
                             color: Color(0xFFF2F2F2),
                             shape: BoxShape.circle,
                           ),
-                          child: Icon(RemixIcons.close_line,
-                              size: 18.w, color: Constants.INK),
+                          child: Icon(
+                            RemixIcons.close_line,
+                            size: 18.w,
+                            color: Constants.INK,
+                          ),
                         ),
                       ),
                     ),
                   ],
                 ),
               ),
-            // 底部操作
-            SafeArea(
-              top: false,
-              child: Padding(
-                padding: EdgeInsets.fromLTRB(16.w, 8.w, 16.w, 16.w),
-                child: Row(
-                  children: [
-                    Expanded(
-                      child: GhostButton(
-                        text: '编辑装备',
-                        height: 48,
-                        onPressed: _edit,
+              // 底部操作
+              SafeArea(
+                top: false,
+                child: Padding(
+                  padding: EdgeInsets.fromLTRB(16.w, 8.w, 16.w, 16.w),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: GhostButton(
+                          text: '编辑装备',
+                          height: 48,
+                          onPressed: _edit,
+                        ),
                       ),
-                    ),
-                    SizedBox(width: 12.w),
-                    Expanded(
-                      child: InkButton(
-                        text: '加入组合',
-                        height: 48,
-                        // 进入新建组合页，并预填当前装备
-                        onPressed: () {
-                          Navigator.of(context).push(
-                            MaterialPageRoute(
-                              builder: (_) => GearComboAddPage(
-                                initialGears: [_gear],
+                      SizedBox(width: 12.w),
+                      Expanded(
+                        child: InkButton(
+                          text: '加入组合',
+                          height: 48,
+                          // 进入新建组合页，并预填当前装备
+                          onPressed: () {
+                            Navigator.of(context).push(
+                              MaterialPageRoute(
+                                builder: (_) =>
+                                    GearComboAddPage(initialGears: [_gear]),
                               ),
-                            ),
-                          );
-                        },
+                            );
+                          },
+                        ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
-      ),
       ),
     );
   }
@@ -257,9 +262,33 @@ class _GearDetailPageState extends State<GearDetailPage> {
   /// 4.2.1 深色统计条：渔获总数 128 / 渔获总重 84.56 / 使用次数 25
   Widget _darkStatsBar() {
     final stats = [
-      (icon: RemixIcons.trophy_fill, label: '渔获总数', value: GearData.detailCaughtTotal),
-      (icon: RemixIcons.shopping_bag_3_fill, label: '渔获总重', value: GearData.detailTotalWeight),
-      (icon: RemixIcons.medal_fill, label: '使用次数', value: GearData.detailUseCount),
+      (
+        icon: SvgPicture.asset(
+          'assets/icons/fish_sunfish_lime.svg',
+          width: 18.w,
+          height: 18.w,
+        ),
+        label: '渔获总数',
+        value: GearData.detailCaughtTotal,
+      ),
+      (
+        icon: SvgPicture.asset(
+          'assets/icons/detail-kg.svg',
+          width: 18.w,
+          height: 18.w,
+        ),
+        label: '渔获总重',
+        value: GearData.detailTotalWeight,
+      ),
+      (
+        icon: SvgPicture.asset(
+          'assets/icons/detail-time.svg',
+          width: 18.w,
+          height: 18.w,
+        ),
+        label: '使用次数',
+        value: GearData.detailUseCount,
+      ),
     ];
     return Container(
       height: 84.w,
@@ -270,7 +299,7 @@ class _GearDetailPageState extends State<GearDetailPage> {
           end: Alignment.bottomCenter,
           colors: [Color(0xFF3D3D3D), Color(0xFF0C0C0C)],
         ),
-        borderRadius: BorderRadius.circular(12.r),
+        borderRadius: BorderRadius.circular(4.r),
       ),
       child: Row(
         children: [
@@ -285,7 +314,7 @@ class _GearDetailPageState extends State<GearDetailPage> {
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  Icon(stats[i].icon, size: 16.w, color: Constants.LIME),
+                  stats[i].icon,
                   SizedBox(height: 5.w),
                   Text(
                     stats[i].value,
@@ -300,10 +329,7 @@ class _GearDetailPageState extends State<GearDetailPage> {
                   SizedBox(height: 4.w),
                   Text(
                     stats[i].label,
-                    style: TextStyle(
-                      fontSize: 11.sp,
-                      color: kGearStatLabel,
-                    ),
+                    style: TextStyle(fontSize: 11.sp, color: kGearStatLabel),
                   ),
                 ],
               ),
@@ -322,7 +348,7 @@ class _GearDetailPageState extends State<GearDetailPage> {
       alignment: Alignment.centerLeft,
       decoration: BoxDecoration(
         color: Constants.INPUT_BG,
-        borderRadius: BorderRadius.circular(8.r),
+        borderRadius: BorderRadius.circular(4.r),
       ),
       child: Row(
         children: [
@@ -335,7 +361,7 @@ class _GearDetailPageState extends State<GearDetailPage> {
             spec.value,
             style: TextStyle(
               fontSize: 13.sp,
-              fontWeight: FontWeight.w700,
+              fontWeight: FontWeight.w800,
               color: Constants.INK,
             ),
           ),

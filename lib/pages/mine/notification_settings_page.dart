@@ -54,7 +54,7 @@ class _NotificationSettingsPageState extends State<NotificationSettingsPage> {
             Container(
               decoration: BoxDecoration(
                 color: Colors.white,
-                borderRadius: BorderRadius.circular(16.r),
+                borderRadius: BorderRadius.circular(4.r),
               ),
               child: Column(
                 children: List.generate(_switches.length, (index) {
@@ -105,8 +105,11 @@ class _NotificationSettingsPageState extends State<NotificationSettingsPage> {
                   left: 10.w,
                   child: IconButton(
                     onPressed: () => Navigator.of(context).maybePop(),
-                    icon: Icon(RemixIcons.arrow_left_s_line,
-                        size: 26.w, color: Constants.INK),
+                    icon: Icon(
+                      RemixIcons.arrow_left_s_line,
+                      size: 26.w,
+                      color: Constants.INK,
+                    ),
                   ),
                 ),
               ],
@@ -122,7 +125,7 @@ class _NotificationSettingsPageState extends State<NotificationSettingsPage> {
     return InkWell(
       onTap: () => setState(() => _switches[key] = !_switches[key]!),
       child: Container(
-        padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 18.w),
+        padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 16.w),
         child: Row(
           children: [
             Expanded(
@@ -149,10 +152,13 @@ class _NotificationSettingsPageState extends State<NotificationSettingsPage> {
               ),
             ),
             SizedBox(width: 12.w),
-            CupertinoSwitch(
-              value: _switches[key]!,
-              activeTrackColor: Constants.LIME,
-              onChanged: (value) => setState(() => _switches[key] = value),
+            Transform.scale(
+              scale: 0.8, // 1.0 为原始大小，0.8 即缩小到 80%
+              child: CupertinoSwitch(
+                value: _switches[key]!,
+                activeTrackColor: Constants.LIME,
+                onChanged: (value) => setState(() => _switches[key] = value),
+              ),
             ),
           ],
         ),

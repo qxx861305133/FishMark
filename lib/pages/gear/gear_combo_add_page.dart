@@ -152,7 +152,7 @@ class _GearComboAddPageState extends State<GearComboAddPage> {
         children: [
           NetImage(
             url: 'https://picsum.photos/seed/combo-lake-1/750/420',
-            borderRadius: 12,
+            borderRadius: 4,
           ),
           Positioned(
             right: 12.w,
@@ -183,7 +183,7 @@ class _GearComboAddPageState extends State<GearComboAddPage> {
   /// 组合名称行
   Widget _nameRow() {
     return Container(
-      padding: EdgeInsets.symmetric(horizontal: 0, vertical: 14.w),
+      padding: EdgeInsets.symmetric(horizontal: 0, vertical: 12.w),
       child: Row(
         children: [
           Text('组合名称',
@@ -210,7 +210,7 @@ class _GearComboAddPageState extends State<GearComboAddPage> {
   /// 组合描述块
   Widget _descBlock() {
     return Padding(
-      padding: EdgeInsets.symmetric(vertical: 14.w),
+      padding: EdgeInsets.symmetric(vertical: 12.w),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -306,7 +306,7 @@ class _GearComboAddPageState extends State<GearComboAddPage> {
                 url: gear.image,
                 width: 64.w,
                 height: 64.w,
-                borderRadius: 10,
+                borderRadius: 4,
               ),
             ),
             SizedBox(width: 14.w),

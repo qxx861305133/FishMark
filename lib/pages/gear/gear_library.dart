@@ -36,10 +36,10 @@ class _GearLibraryPageState extends State<GearLibraryPage> {
   Future<void> _loadGears() async {
     try {
       // GET /gears：当前用户装备列表
-      final result = await Api().get('gears', queryParameters: {
-        'page': 1,
-        'per_page': 100,
-      });
+      final result = await Api().get(
+        'gears',
+        queryParameters: {'page': 1, 'per_page': 100},
+      );
       if (!mounted) return;
       if (result['success'] == true && result['data'] is List) {
         setState(() {
@@ -62,10 +62,10 @@ class _GearLibraryPageState extends State<GearLibraryPage> {
   Future<void> _loadCombos() async {
     try {
       // GET /gear-combos：当前用户装备组合列表
-      final result = await Api().get('gear_combos', queryParameters: {
-        'page': 1,
-        'per_page': 100,
-      });
+      final result = await Api().get(
+        'gear_combos',
+        queryParameters: {'page': 1, 'per_page': 100},
+      );
       if (!mounted) return;
       if (result['success'] == true && result['data'] is List) {
         setState(() {
@@ -86,7 +86,9 @@ class _GearLibraryPageState extends State<GearLibraryPage> {
         final name = '${g.brand ?? ''} ${g.model ?? ''}'.trim();
         return (
           name: name.isEmpty ? '装备' : name,
-          image: (g.images != null && g.images!.isNotEmpty) ? g.images!.first : '',
+          image: (g.images != null && g.images!.isNotEmpty)
+              ? g.images!.first
+              : '',
         );
       }).toList();
     }
@@ -111,7 +113,9 @@ class _GearLibraryPageState extends State<GearLibraryPage> {
       }).toList();
     }
     return GearData.combos
-        .map((c) => (name: c.name, desc: c.desc, cover: c.cover, users: c.users))
+        .map(
+          (c) => (name: c.name, desc: c.desc, cover: c.cover, users: c.users),
+        )
         .toList();
   }
 
@@ -127,14 +131,14 @@ class _GearLibraryPageState extends State<GearLibraryPage> {
 
   Widget _body() {
     return SingleChildScrollView(
-      padding: EdgeInsets.only(bottom: 110.w),
+      padding: EdgeInsets.only(bottom: 120.w),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           _hero(),
           // 官方推荐三卡：上移覆盖照片底部 24，随页面滚动（对照设计稿）
           Transform.translate(
-            offset: Offset(0, -24.w),
+            offset: Offset(0, -48.w),
             child: Padding(
               padding: EdgeInsets.symmetric(horizontal: 16.w),
               child: Row(
@@ -147,14 +151,18 @@ class _GearLibraryPageState extends State<GearLibraryPage> {
               ),
             ),
           ),
-          SizedBox(height: 2.w),
           // 推荐组合（两列网格）
-          Padding(
-            padding: EdgeInsets.symmetric(horizontal: 16.w),
-            child: _hallCombos.isEmpty
-                ? const EmptyWidget(
-                    text: '暂无推荐组合', icon: Icons.category_outlined)
-                : _comboGrid(),
+          Transform.translate(
+            offset: Offset(0, -34.w),
+            child: Padding(
+              padding: EdgeInsets.only(left: 16.w, right: 16.w),
+              child: _hallCombos.isEmpty
+                  ? const EmptyWidget(
+                      text: '暂无推荐组合',
+                      icon: Icons.category_outlined,
+                    )
+                  : _comboGrid(),
+            ),
           ),
         ],
       ),
@@ -165,7 +173,7 @@ class _GearLibraryPageState extends State<GearLibraryPage> {
   Widget _hero() {
     return SizedBox(
       width: double.infinity,
-      height: 282.w,
+      height: 240.w,
       child: Stack(
         fit: StackFit.expand,
         children: [
@@ -175,9 +183,9 @@ class _GearLibraryPageState extends State<GearLibraryPage> {
             top: MediaQuery.of(context).padding.top + 10.w,
             right: 16.w,
             child: GestureDetector(
-              onTap: () => Navigator.of(context).push(
-                MaterialPageRoute(builder: (_) => const GearPage()),
-              ),
+              onTap: () => Navigator.of(
+                context,
+              ).push(MaterialPageRoute(builder: (_) => const GearPage())),
               child: Container(
                 height: 34.w,
                 padding: EdgeInsets.symmetric(horizontal: 14.w),
@@ -209,22 +217,20 @@ class _GearLibraryPageState extends State<GearLibraryPage> {
     );
   }
 
-  /// 官方推荐装备卡（对照蓝湖：白圈装备图突出卡顶 8；
   /// 渐变黑60%→黑100%（stops 0/0.5）+ 毛玻璃 + 阴影黑12% offset(0,1.3) blur4）
   Widget _recommendCard(({String name, String image}) item) {
     return GestureDetector(
       behavior: HitTestBehavior.opaque,
       onTap: () => Fluttertoast.showToast(msg: '演示数据，敬请期待'),
       child: SizedBox(
-        // 卡体 154 + 顶部突出留白 8
-        height: 162.w,
+        height: 150.w,
         child: Stack(
           clipBehavior: Clip.none,
           children: [
             // 渐变毛玻璃卡
             Positioned.fill(
               child: Container(
-                margin: EdgeInsets.only(top: 8.w),
+                margin: EdgeInsets.only(top: 16.w),
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(8.r),
                   boxShadow: [
@@ -236,7 +242,7 @@ class _GearLibraryPageState extends State<GearLibraryPage> {
                   ],
                 ),
                 child: ClipRRect(
-                  borderRadius: BorderRadius.circular(8.r),
+                  borderRadius: BorderRadius.circular(4.r),
                   child: BackdropFilter(
                     filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
                     child: Container(
@@ -269,7 +275,7 @@ class _GearLibraryPageState extends State<GearLibraryPage> {
                             height: 0.5.w,
                             color: Colors.white.withValues(alpha: 0.15),
                           ),
-                          SizedBox(height: 10.w),
+                          SizedBox(height: 4.w),
                           Text(
                             '官方推荐',
                             style: TextStyle(
@@ -297,7 +303,7 @@ class _GearLibraryPageState extends State<GearLibraryPage> {
                   height: 62.w,
                   padding: EdgeInsets.all(3.w),
                   decoration: const BoxDecoration(
-                    color: Colors.white,
+                    color: Colors.black,
                     shape: BoxShape.circle,
                   ),
                   child: NetImage(url: item.image, borderRadius: 99),
@@ -320,7 +326,7 @@ class _GearLibraryPageState extends State<GearLibraryPage> {
         crossAxisCount: 2,
         mainAxisSpacing: 16.w,
         crossAxisSpacing: 12.w,
-        mainAxisExtent: 320.w,
+        mainAxisExtent: 290.w,
       ),
       itemCount: _hallCombos.length,
       itemBuilder: (context, i) => _hallComboCard(_hallCombos[i]),
@@ -329,7 +335,8 @@ class _GearLibraryPageState extends State<GearLibraryPage> {
 
   /// 组合卡片（封面通栏 + 标题/常用badge + 描述 + 装备缩略图 + 使用人数）
   Widget _hallComboCard(
-      ({String name, String desc, String cover, int users}) combo) {
+    ({String name, String desc, String cover, int users}) combo,
+  ) {
     return GestureDetector(
       behavior: HitTestBehavior.opaque,
       onTap: () => Fluttertoast.showToast(msg: '演示数据，敬请期待'),
@@ -337,7 +344,7 @@ class _GearLibraryPageState extends State<GearLibraryPage> {
         clipBehavior: Clip.antiAlias,
         decoration: BoxDecoration(
           color: Colors.white,
-          borderRadius: BorderRadius.circular(12.r),
+          borderRadius: BorderRadius.circular(4.r),
           border: Border.all(color: Constants.BORDER, width: 0.5.w),
         ),
         child: Column(
@@ -371,15 +378,15 @@ class _GearLibraryPageState extends State<GearLibraryPage> {
                           padding: EdgeInsets.symmetric(horizontal: 8.w),
                           alignment: Alignment.center,
                           decoration: BoxDecoration(
-                            color: const Color(0xFFE8FFB8),
+                            color: Color.fromRGBO(33, 88, 47, 0.12),
                             borderRadius: BorderRadius.circular(6.r),
                           ),
                           child: Text(
                             '常用',
                             style: TextStyle(
                               fontSize: 10.sp,
-                              fontWeight: FontWeight.w600,
-                              color: const Color(0xFF4A5D23),
+                              fontWeight: FontWeight.w800,
+                              color: Color.fromRGBO(33, 88, 47, 1),
                             ),
                           ),
                         ),
@@ -410,15 +417,20 @@ class _GearLibraryPageState extends State<GearLibraryPage> {
                       ],
                     ),
                     const Spacer(),
-                    Divider(height: 0.5, thickness: 0.5, color: Constants.BORDER),
+                    Divider(
+                      height: 0.5,
+                      thickness: 0.5,
+                      color: Constants.BORDER,
+                    ),
                     SizedBox(height: 8.w),
                     Center(
                       child: Text(
                         '${combo.users}位钓友正在使用',
                         style: TextStyle(
                           fontSize: 13.sp,
+                          fontWeight: FontWeight.w800,
                           // 灰绿色（对照设计稿）
-                          color: const Color(0xFF8FA07A),
+                          color: Color.fromRGBO(33, 88, 47, 1),
                         ),
                       ),
                     ),

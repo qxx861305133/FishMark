@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:remixicon/remixicon.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 
 import 'package:FishMark/config/constants.dart';
 import 'package:FishMark/config/global.dart';
@@ -98,7 +99,7 @@ class _MineTabState extends State<MineTab> {
                     colors: [Color(0xFF1E1E1E), Color(0xFF3C3C3C)],
                   ),
                   borderRadius: BorderRadius.vertical(
-                    top: Radius.circular(24.r),
+                    top: Radius.circular(12.r),
                   ),
                   border: Border(
                     top: BorderSide(
@@ -113,22 +114,30 @@ class _MineTabState extends State<MineTab> {
                 ),
               ),
               // 浅色内容面板：紧贴 VIP 条下方（页尾下方透出同色背景）
-              Container(
-                color: Constants.INPUT_BG,
-                padding: EdgeInsets.fromLTRB(16.w, 16.w, 16.w, 120.w),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    _buildStatsCard(),
-                    SizedBox(height: 16.w),
-                    _buildGalleryCard(context),
-                    SizedBox(height: 16.w),
-                    _buildChallengeCard(context),
-                    SizedBox(height: 16.w),
-                    _buildCountCards(),
-                    SizedBox(height: 16.w),
-                    _buildTimelineCard(),
-                  ],
+              Transform.translate(
+                offset: Offset(0, -10.w),
+                child: Container(
+                  padding: EdgeInsets.fromLTRB(16.w, 16.w, 16.w, 120.w),
+                  decoration: BoxDecoration(
+                    color: Constants.INPUT_BG,
+                    borderRadius: BorderRadius.vertical(
+                      top: Radius.circular(12.r),
+                    ),
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      _buildStatsCard(),
+                      SizedBox(height: 16.w),
+                      _buildGalleryCard(context),
+                      SizedBox(height: 16.w),
+                      _buildChallengeCard(context),
+                      SizedBox(height: 16.w),
+                      _buildCountCards(),
+                      SizedBox(height: 16.w),
+                      _buildTimelineCard(),
+                    ],
+                  ),
                 ),
               ),
             ],
@@ -148,10 +157,10 @@ class _MineTabState extends State<MineTab> {
         children: [
           // 头像
           Container(
-            padding: EdgeInsets.all(2.5.w),
+            padding: EdgeInsets.all(1.w),
             decoration: BoxDecoration(
               shape: BoxShape.circle,
-              border: Border.all(color: Colors.white, width: 2.5.w),
+              border: Border.all(color: Colors.white, width: 2.w),
             ),
             child: NetImage(
               url: user.avatar,
@@ -232,7 +241,7 @@ class _MineTabState extends State<MineTab> {
                 color: Colors.white.withValues(alpha: 0.38),
               ),
               child: Icon(
-                RemixIcons.settings_fill,
+                RemixIcons.settings_3_line,
                 size: 22.w,
                 color: Colors.white,
               ),
@@ -270,107 +279,24 @@ class _MineTabState extends State<MineTab> {
     'Species Unlocked',
   ];
 
-  // ===== 数据统计（深色卡片：荧光绿图标 + 数字 + 单位水印 + 标签）=====
+  // ===== 数据统计（复用首页黑色数据条 StatsBar，标签跟随语言切换）=====
   Widget _buildStatsCard() {
-    return Container(
-      padding: EdgeInsets.symmetric(vertical: 12.w),
-      decoration: BoxDecoration(
-        gradient: const LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [Color(0xFF262626), Color(0xFF161616)],
-        ),
-        borderRadius: BorderRadius.circular(14.r),
-      ),
-      child: Row(
-        children: [
-          for (final e in MineData.stats.asMap().entries) ...[
-            if (e.key > 0)
-              Container(
-                width: 0.5.w,
-                height: 46.w,
-                color: Colors.white.withValues(alpha: 0.12),
-              ),
-            Expanded(child: _statColumn(e.value, e.key)),
-          ],
-        ],
-      ),
-    );
-  }
-
-  // 单列统计：lime 图标 + 幽灵水印 + 数字 + 标签（样式同首页统计卡）
-  Widget _statColumn(Map<String, String> item, int index) {
-    return Column(
-      children: [
-        SizedBox(
-          height: 20.w,
-          child: Center(child: _statIcon(index)),
-        ),
-        SizedBox(height: 6.w),
-        Stack(
-          alignment: Alignment.center,
-          children: [
-            Text(
-              item['ghost']!,
-              maxLines: 1,
-              style: TextStyle(
-                fontSize: 22.sp,
-                fontWeight: FontWeight.w900,
-                letterSpacing: 0.5,
-                foreground: Paint()
-                  ..style = PaintingStyle.stroke
-                  ..strokeWidth = 1
-                  ..color = Colors.white.withValues(alpha: 0.10),
-              ),
-            ),
-            FittedBox(
-              fit: BoxFit.scaleDown,
-              child: Text(
-                item['value']!,
-                maxLines: 1,
-                style: TextStyle(
-                  fontSize: 18.sp,
-                  fontWeight: FontWeight.w800,
-                  color: Colors.white,
-                ),
-              ),
-            ),
-          ],
-        ),
-        SizedBox(height: 4.w),
-        Text(
-          Global.t(item['label']!, enLabels[index]),
-          style: TextStyle(
-            fontSize: 11.5.sp,
-            color: Colors.white.withValues(alpha: 0.92),
-          ),
-        ),
-      ],
-    );
-  }
-
-  // 统计图标（蓝湖导出荧光绿图标）
-  Widget _statIcon(int index) {
-    switch (index) {
-      case 0:
-        return Image.asset('assets/icons/fish_sunfish_lime.png',
-            width: 24.w, height: 24.w);
-      case 1:
-        return Image.asset('assets/icons/cm_scale_lime.png',
-            width: 24.w, height: 24.w);
-      case 2:
-        return Image.asset('assets/icons/kg_lime.png',
-            width: 24.w, height: 24.w);
-      default:
-        return Image.asset('assets/icons/chart_lime.png',
-            width: 24.w, height: 22.w);
-    }
+    final stats = [
+      for (var i = 0; i < MineData.stats.length; i++)
+        {
+          'value': MineData.stats[i]['value']!,
+          'ghost': MineData.stats[i]['ghost']!,
+          'label': Global.t(MineData.stats[i]['label']!, enLabels[i]),
+        },
+    ];
+    // 外层内容面板已带 16.w 水平内边距，这里不再加 margin
+    return StatsBar(stats: stats, margin: EdgeInsets.zero);
   }
 
   // ===== VIP 会员中心条 =====
   Widget _buildVipBar() {
     return Padding(
-      padding: EdgeInsets.fromLTRB(20.w, 14.w, 20.w, 14.w),
+      padding: EdgeInsets.fromLTRB(20.w, 14.w, 20.w, 24.w),
       child: Row(
         children: [
           ShaderMask(
@@ -429,33 +355,31 @@ class _MineTabState extends State<MineTab> {
       padding: EdgeInsets.all(16.w),
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(20.r),
+        borderRadius: BorderRadius.circular(4.r),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
-              Text(
-                Global.t('我的图鉴', 'My Collection'),
-                style: _cardTitleStyle(),
-              ),
+              Text(Global.t('我的图鉴', 'My Collection'), style: _cardTitleStyle()),
               const Spacer(),
-              Text(
-                '16',
-                style: TextStyle(
-                  fontSize: 17.sp,
-                  fontWeight: FontWeight.w800,
-                  fontStyle: FontStyle.italic,
-                  color: Constants.INK,
+              Container(
+                margin: EdgeInsets.only(bottom: 3.w),
+                child: Text(
+                  '16',
+                  style: TextStyle(
+                    fontSize: 17.sp,
+                    fontWeight: FontWeight.w800,
+                    fontStyle: FontStyle.italic,
+                    color: Constants.INK,
+                  ),
                 ),
               ),
+
               Text(
                 ' /245',
-                style: TextStyle(
-                  fontSize: 13.sp,
-                  color: Constants.GRAY_LIGHT,
-                ),
+                style: TextStyle(fontSize: 13.sp, color: Constants.GRAY_LIGHT),
               ),
               SizedBox(width: 10.w),
               GestureDetector(
@@ -480,7 +404,7 @@ class _MineTabState extends State<MineTab> {
                       ),
                       SizedBox(width: 2.w),
                       Icon(
-                        RemixIcons.arrow_right_s_line,
+                        RemixIcons.arrow_right_s_fill,
                         size: 14.w,
                         color: Constants.GRAY,
                       ),
@@ -512,7 +436,7 @@ class _MineTabState extends State<MineTab> {
   // 图鉴鱼种卡
   Widget _fishTile(GalleryFish fish) {
     return ClipRRect(
-      borderRadius: BorderRadius.circular(10.r),
+      borderRadius: BorderRadius.circular(4.r),
       child: SizedBox(
         width: 62.w,
         height: 62.w,
@@ -551,17 +475,14 @@ class _MineTabState extends State<MineTab> {
       padding: EdgeInsets.all(16.w),
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(20.r),
+        borderRadius: BorderRadius.circular(4.r),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
-              Text(
-                Global.t('我的挑战', 'My Challenges'),
-                style: _cardTitleStyle(),
-              ),
+              Text(Global.t('我的挑战', 'My Challenges'), style: _cardTitleStyle()),
               const Spacer(),
               GestureDetector(
                 onTap: () {
@@ -583,7 +504,7 @@ class _MineTabState extends State<MineTab> {
                       ),
                       SizedBox(width: 2.w),
                       Icon(
-                        RemixIcons.arrow_right_s_line,
+                        RemixIcons.arrow_right_s_fill,
                         size: 15.w,
                         color: Constants.GRAY_LIGHT,
                       ),
@@ -593,7 +514,7 @@ class _MineTabState extends State<MineTab> {
               ),
             ],
           ),
-          SizedBox(height: 16.w),
+          SizedBox(height: 8.w),
           GridView.count(
             crossAxisCount: 5,
             mainAxisSpacing: 14.w,
@@ -602,7 +523,9 @@ class _MineTabState extends State<MineTab> {
             shrinkWrap: true,
             padding: EdgeInsets.zero,
             children: List.generate(_challengeStyles.length, (index) {
-              return Center(child: HexMedal(style: _challengeStyles[index], size: 50));
+              return Center(
+                child: HexMedal(style: _challengeStyles[index], size: 50),
+              );
             }),
           ),
         ],
@@ -627,7 +550,11 @@ class _MineTabState extends State<MineTab> {
                 color: Colors.white.withValues(alpha: 0.25),
               ),
               child: Center(
-                child: CustomPaint(size: Size(18.w, 16.w), painter: _PawPainter()),
+                child: SvgPicture.asset(
+                  'assets/icons/white_like.svg',
+                  width: 38.w,
+                  height: 38.w,
+                ),
               ),
             ),
           ),
@@ -674,7 +601,7 @@ class _MineTabState extends State<MineTab> {
           end: Alignment.bottomRight,
           colors: colors,
         ),
-        borderRadius: BorderRadius.circular(16.r),
+        borderRadius: BorderRadius.circular(4.r),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -717,7 +644,7 @@ class _MineTabState extends State<MineTab> {
       padding: EdgeInsets.all(16.w),
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(20.r),
+        borderRadius: BorderRadius.circular(4.r),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -821,7 +748,7 @@ class _MineTabState extends State<MineTab> {
           url: event.image,
           width: 64.w,
           height: 64.w,
-          borderRadius: 16.r,
+          borderRadius: 4.r,
         );
         break;
       case TimelineType.spot:

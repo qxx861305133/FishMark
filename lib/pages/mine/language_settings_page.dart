@@ -148,7 +148,7 @@ class _LanguageSettingsPageState extends State<LanguageSettingsPage> {
             : Border.all(color: const Color(0xFFC9CED6), width: 1.5.w),
       ),
       child: selected
-          ? Icon(RemixIcons.check_line, size: 14.w, color: Colors.white)
+          ? Icon(RemixIcons.check_line, size: 14.w, color: Colors.black)
           : null,
     );
   }

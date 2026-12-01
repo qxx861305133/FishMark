@@ -29,10 +29,12 @@ class _GearPageState extends State<GearPage> {
 
   /// 右上角入口：添加装备 / 新建组合
   void _openAdd() {
-    Navigator.of(context).push(MaterialPageRoute(
-      builder: (_) =>
-          _isCombo ? const GearComboAddPage() : const GearAddPage(),
-    ));
+    Navigator.of(context).push(
+      MaterialPageRoute(
+        builder: (_) =>
+            _isCombo ? const GearComboAddPage() : const GearAddPage(),
+      ),
+    );
   }
 
   /// 装备详情：编辑保存后返回更新列表
@@ -79,8 +81,11 @@ class _GearPageState extends State<GearPage> {
                     GestureDetector(
                       behavior: HitTestBehavior.opaque,
                       onTap: () => Navigator.of(context).maybePop(),
-                      child: Icon(RemixIcons.arrow_left_s_line,
-                          size: 26.w, color: Constants.INK),
+                      child: Icon(
+                        RemixIcons.arrow_left_s_line,
+                        size: 26.w,
+                        color: Constants.INK,
+                      ),
                     ),
                     Expanded(
                       child: Center(
@@ -93,8 +98,11 @@ class _GearPageState extends State<GearPage> {
                     GestureDetector(
                       behavior: HitTestBehavior.opaque,
                       onTap: _openAdd,
-                      child: Icon(RemixIcons.add_line,
-                          size: 24.w, color: Constants.INK),
+                      child: Icon(
+                        RemixIcons.add_line,
+                        size: 24.w,
+                        color: Constants.INK,
+                      ),
                     ),
                   ],
                 ),
@@ -110,9 +118,7 @@ class _GearPageState extends State<GearPage> {
             ] else ...[
               SizedBox(height: 16.w),
             ],
-            Expanded(
-              child: _isCombo ? _comboList() : _gearList(),
-            ),
+            Expanded(child: _isCombo ? _comboList() : _gearList()),
           ],
         ),
       ),
@@ -159,10 +165,7 @@ class _GearPageState extends State<GearPage> {
                   SizedBox(height: 4.w),
                   Text(
                     stats[i].label,
-                    style: TextStyle(
-                      fontSize: 11.sp,
-                      color: kGearStatLabel,
-                    ),
+                    style: TextStyle(fontSize: 11.sp, color: kGearStatLabel),
                   ),
                 ],
               ),
@@ -263,19 +266,26 @@ class _GearPageState extends State<GearPage> {
                       Text(
                         '${gear.brand} · ${gear.model}',
                         style: TextStyle(
-                            fontSize: 13.sp, color: Constants.GRAY),
+                          fontSize: 13.sp,
+                          color: Constants.GRAY,
+                        ),
                       ),
                       SizedBox(height: 4.w),
                       Text(
                         gear.specLine,
                         style: TextStyle(
-                            fontSize: 13.sp, color: Constants.GRAY),
+                          fontSize: 13.sp,
+                          color: Constants.GRAY,
+                        ),
                       ),
                     ],
                   ),
                 ),
-                Icon(RemixIcons.arrow_right_s_line,
-                    size: 22.w, color: kGearChevron),
+                Icon(
+                  RemixIcons.arrow_right_s_line,
+                  size: 22.w,
+                  color: kGearChevron,
+                ),
               ],
             ),
           ),
@@ -343,72 +353,80 @@ class _GearPageState extends State<GearPage> {
                     combo.desc,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
-                        fontSize: 12.sp, color: Constants.GRAY),
+                    style: TextStyle(fontSize: 12.sp, color: Constants.GRAY),
                   ),
                   SizedBox(height: 12.w),
                   // 组合装备缩略图
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      for (final gear in combo.items)
-                        SizedBox(
-                          width: 84.w,
-                          child: Column(
-                            children: [
-                              NetImage(
-                                url: gear.image,
-                                width: 60.w,
-                                height: 60.w,
-                                borderRadius: 8,
-                              ),
-                              SizedBox(height: 6.w),
-                              Text(
-                                gear.shortName ?? gear.model,
-                                textAlign: TextAlign.center,
-                                maxLines: 2,
-                                overflow: TextOverflow.ellipsis,
-                                style: TextStyle(
-                                  fontSize: 11.sp,
-                                  height: 1.2,
-                                  color: Constants.GRAY,
+                  SingleChildScrollView(
+                    scrollDirection: Axis.horizontal,
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      spacing: 8.w, // ✅ 直接设置每块间距为 8
+                      children: [
+                        for (final gear in combo.items)
+                          SizedBox(
+                            width: 60.w,
+                            child: Column(
+                              children: [
+                                NetImage(
+                                  url: gear.image,
+                                  width: 60.w,
+                                  height: 60.w,
+                                  borderRadius: 8,
                                 ),
-                              ),
-                            ],
+                                SizedBox(height: 6.w),
+                                Text(
+                                  gear.shortName ?? gear.model,
+                                  textAlign: TextAlign.center,
+                                  maxLines: 2,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: TextStyle(
+                                    fontSize: 11.sp,
+                                    height: 1.2,
+                                    color: Constants.GRAY,
+                                  ),
+                                ),
+                              ],
+                            ),
                           ),
-                        ),
-                    ],
+                      ],
+                    ),
                   ),
                   SizedBox(height: 14.w),
-                  Divider(
-                      height: 0.5,
-                      thickness: 0.5,
-                      color: Constants.BORDER),
+                  Divider(height: 0.5, thickness: 0.5, color: Constants.BORDER),
                   SizedBox(height: 12.w),
                   // 底部统计：最近使用 / 关联鱼获
                   Row(
                     children: [
-                      Text('最近使用 ',
-                          style: TextStyle(
-                              fontSize: 12.sp, color: Constants.GRAY)),
+                      Text(
+                        '最近使用 ',
+                        style: TextStyle(
+                          fontSize: 12.sp,
+                          color: Constants.GRAY,
+                        ),
+                      ),
                       Text(
                         combo.lastUsed,
                         style: TextStyle(
                           fontSize: 13.sp,
                           fontWeight: FontWeight.w700,
-                          color: kGearGreen,
+                          color: Constants.TAB_TEXT_COLOR,
                         ),
                       ),
                       SizedBox(width: 24.w),
-                      Text('关联鱼获 ',
-                          style: TextStyle(
-                              fontSize: 12.sp, color: Constants.GRAY)),
+                      Text(
+                        '关联鱼获 ',
+                        style: TextStyle(
+                          fontSize: 12.sp,
+                          color: Constants.GRAY,
+                        ),
+                      ),
                       Text(
                         '${combo.fishCount}',
                         style: TextStyle(
                           fontSize: 13.sp,
                           fontWeight: FontWeight.w700,
-                          color: kGearGreen,
+                          color: Constants.TAB_TEXT_COLOR,
                         ),
                       ),
                     ],
