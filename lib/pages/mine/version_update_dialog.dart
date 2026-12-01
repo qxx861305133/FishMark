@@ -1,3 +1,4 @@
+import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:fluttertoast/fluttertoast.dart';
@@ -21,9 +22,9 @@ class VersionUpdateDialog extends StatelessWidget {
         alignment: Alignment.topCenter,
         children: [
           Container(
-            margin: EdgeInsets.only(top: 36.w),
+            margin: EdgeInsets.only(top: 26.w),
             width: double.infinity,
-            padding: EdgeInsets.fromLTRB(24.w, 50.w, 24.w, 24.w),
+            padding: EdgeInsets.fromLTRB(24.w, 80.w, 24.w, 24.w),
             decoration: BoxDecoration(
               color: const Color(0xFFF8F8F8),
               borderRadius: BorderRadius.circular(24.r),
@@ -86,9 +87,9 @@ class VersionUpdateDialog extends StatelessWidget {
               ],
             ),
           ),
-          Positioned(
-            top: 0,
-            child: AppLogo(size: 72, background: Constants.LIME),
+          Transform.rotate(
+            angle: -6 * math.pi / 180,
+            child: AppLogo(size: 88, background: Constants.LIME),
           ),
         ],
       ),

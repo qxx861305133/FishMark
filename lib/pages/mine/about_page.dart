@@ -30,9 +30,7 @@ class AboutPage extends StatelessWidget {
             ),
             // 轻微压暗，保证白色文字可读
             Positioned.fill(
-              child: Container(
-                color: Colors.black.withValues(alpha: 0.18),
-              ),
+              child: Container(color: Colors.black.withValues(alpha: 0.18)),
             ),
             // 内容
             SafeArea(
@@ -58,8 +56,11 @@ class AboutPage extends StatelessWidget {
                           left: 12.w,
                           child: IconButton(
                             onPressed: () => Navigator.of(context).maybePop(),
-                            icon: Icon(RemixIcons.arrow_left_s_line,
-                                size: 26.w, color: Colors.white),
+                            icon: Icon(
+                              RemixIcons.arrow_left_s_line,
+                              size: 26.w,
+                              color: Colors.white,
+                            ),
                           ),
                         ),
                       ],
@@ -96,21 +97,24 @@ class AboutPage extends StatelessWidget {
                   SizedBox(height: 10.w),
                   Center(
                     child: Text(
-                      Global.t('记录每一次出钓 · 遇见更大的水域',
-                          'Record every trip · Meet bigger waters'),
+                      Global.t(
+                        '记录每一次出钓 · 遇见更大的水域',
+                        'Record every trip · Meet bigger waters',
+                      ),
                       style: TextStyle(
                         fontSize: 12.sp,
                         color: Colors.white.withValues(alpha: 0.65),
                       ),
                     ),
                   ),
-                  const Spacer(),
+                  SizedBox(height: 40.w),
                   // 深色半透明操作卡
                   Padding(
                     padding: EdgeInsets.symmetric(horizontal: 16.w),
                     child: _buildActionCard(context),
                   ),
-                  SizedBox(height: 40.w),
+
+                  const Spacer(),
                   // 备案号
                   Center(
                     child: Text(
@@ -136,7 +140,7 @@ class AboutPage extends StatelessWidget {
     return Container(
       decoration: BoxDecoration(
         color: Colors.black.withValues(alpha: 0.72),
-        borderRadius: BorderRadius.circular(14.r),
+        borderRadius: BorderRadius.circular(4.r),
       ),
       child: Column(
         children: [

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:fluttertoast/fluttertoast.dart';
 import 'package:remixicon/remixicon.dart';
+import 'dart:math' as math;
 
 import 'package:FishMark/config/constants.dart';
 import 'package:FishMark/config/global.dart';
@@ -32,9 +33,9 @@ class _ScoreDialogState extends State<ScoreDialog> {
         children: [
           // 弹窗主体
           Container(
-            margin: EdgeInsets.only(top: 44.w),
+            margin: EdgeInsets.only(top: 30.w),
             width: double.infinity,
-            padding: EdgeInsets.fromLTRB(24.w, 58.w, 24.w, 24.w),
+            padding: EdgeInsets.fromLTRB(24.w, 88.w, 24.w, 24.w),
             decoration: BoxDecoration(
               color: const Color(0xFFF8F8F8),
               borderRadius: BorderRadius.circular(24.r),
@@ -43,8 +44,10 @@ class _ScoreDialogState extends State<ScoreDialog> {
               mainAxisSize: MainAxisSize.min,
               children: [
                 Text(
-                  Global.t('喜欢路记吗？\n给我们一个好评吧！',
-                      'Enjoying LuJi?\nGive us a rating!'),
+                  Global.t(
+                    '喜欢路记吗？\n给我们一个好评吧！',
+                    'Enjoying LuJi?\nGive us a rating!',
+                  ),
                   textAlign: TextAlign.center,
                   style: TextStyle(
                     fontSize: 16.sp,
@@ -63,7 +66,9 @@ class _ScoreDialogState extends State<ScoreDialog> {
                     Fluttertoast.showToast(
                       msg: _rating > 0
                           ? Global.t(
-                              '感谢您的 $_rating 星好评（演示）', 'Thanks for $_rating stars (demo)')
+                              '感谢您的 $_rating 星好评（演示）',
+                              'Thanks for $_rating stars (demo)',
+                            )
                           : Global.t('请先选择星级', 'Please pick a star first'),
                     );
                     Navigator.of(context).pop();
@@ -74,8 +79,11 @@ class _ScoreDialogState extends State<ScoreDialog> {
           ),
           // 顶部 Logo（一半露出弹窗外，荧光绿底）
           Positioned(
-            top: 0,
-            child: AppLogo(size: 88, background: Constants.LIME),
+            top: 12.w,
+            child: Transform.rotate(
+              angle: -6 * math.pi / 180,
+              child: AppLogo(size: 88, background: Constants.LIME),
+            ),
           ),
         ],
       ),

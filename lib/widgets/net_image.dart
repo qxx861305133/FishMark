@@ -86,16 +86,19 @@ class NetAvatar extends StatelessWidget {
   const NetAvatar({super.key, this.url, required this.size});
 
   static Widget _fallback(double size) => Container(
-        width: size.w,
-        height: size.w,
-        color: Colors.white,
-        alignment: Alignment.center,
-        child: Icon(
-          RemixIcons.user_3_fill,
-          size: size.w * 0.56,
-          color: const Color(0xFFA9BFE8),
-        ),
-      );
+    width: size.w,
+    height: size.w,
+    alignment: Alignment.center,
+    decoration: BoxDecoration(
+      color: Colors.white,
+      border: Border.all(color: Colors.white, width: 1.w),
+    ),
+    child: Icon(
+      RemixIcons.user_3_fill,
+      size: size.w * 0.56,
+      color: const Color(0xFFA9BFE8),
+    ),
+  );
 
   @override
   Widget build(BuildContext context) {

@@ -154,45 +154,56 @@ class _SubscriptionPageState extends State<SubscriptionPage> {
   // ===== 顶部导航：左返回 / 中标题 / 右恢复购买 =====
   Widget _buildNavBar(BuildContext context) {
     return SizedBox(
-      height: 56.w,
+      width: double.infinity,
+      // height: 56.w,
       child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        mainAxisSize: MainAxisSize.max,
         children: [
-          SizedBox(width: 12.w),
-          CircleBackButton(
-            background: Colors.white.withValues(alpha: 0.14),
-            onTap: () => Navigator.of(context).maybePop(),
-          ),
-          Expanded(
-            child: Center(
-              child: Text(
-                Global.t('会员中心', 'Membership'),
-                style: TextStyle(
-                  fontSize: 17.sp,
-                  fontWeight: FontWeight.w700,
-                  color: Colors.white,
-                ),
+          Container(
+            padding: EdgeInsets.only(left: 16.w, right: 60.w),
+            color: Colors.transparent,
+            child: GestureDetector(
+              onTap: () => Navigator.of(context).maybePop(),
+              child: Icon(
+                Icons.arrow_back_ios,
+                size: 20.w,
+                color: Colors.white,
               ),
+            ),
+          ),
+
+          Text(
+            Global.t('会员中心', 'Membership'),
+            style: TextStyle(
+              fontSize: 17.sp,
+              fontWeight: FontWeight.w700,
+              color: Colors.white,
             ),
           ),
           GestureDetector(
             onTap: () => Fluttertoast.showToast(
-                msg: Global.t('已发起恢复购买（演示）', 'Restore initiated (demo)')),
+              msg: Global.t('已发起恢复购买（演示）', 'Restore initiated (demo)'),
+            ),
             child: Container(
+              width: 80.w,
               padding: EdgeInsets.symmetric(horizontal: 13.w, vertical: 7.w),
+              margin: EdgeInsets.only(right: 16.w),
               decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(15.r),
-                color: Colors.white.withValues(alpha: 0.10),
+                borderRadius: BorderRadius.circular(99.r),
+                color: Colors.white.withValues(alpha: 0.15),
+                border: Border.all(color: Colors.white.withValues(alpha: 0.3)),
               ),
               child: Text(
                 Global.t('恢复购买', 'Restore'),
                 style: TextStyle(
                   fontSize: 12.sp,
+                  fontWeight: FontWeight.w600,
                   color: Colors.white.withValues(alpha: 0.85),
                 ),
               ),
             ),
           ),
-          SizedBox(width: 16.w),
         ],
       ),
     );
@@ -200,8 +211,9 @@ class _SubscriptionPageState extends State<SubscriptionPage> {
 
   // ===== 用户信息条：头像 + 昵称 + 有效期 =====
   Widget _buildUserInfo() {
-    return Padding(
-      padding: EdgeInsets.symmetric(horizontal: 20.w),
+    return Container(
+      margin: EdgeInsets.only(top: 18.w),
+      padding: EdgeInsets.symmetric(horizontal: 16.w),
       child: Row(
         children: [
           NetAvatar(url: MineData.user.avatar, size: 46),
@@ -218,7 +230,7 @@ class _SubscriptionPageState extends State<SubscriptionPage> {
                     color: Colors.white,
                   ),
                 ),
-                SizedBox(height: 5.w),
+                SizedBox(height: 4.w),
                 Text(
                   '有效期至 2025年12月28日',
                   style: TextStyle(
@@ -236,44 +248,85 @@ class _SubscriptionPageState extends State<SubscriptionPage> {
 
   // ===== 月度 / 年度 分段切换 =====
   Widget _buildBillingSegment() {
-    return Padding(
+    return Container(
+      height: 40.h,
       padding: EdgeInsets.symmetric(horizontal: 20.w),
       child: Container(
-        height: 46.w,
-        padding: EdgeInsets.all(4.w),
+        // 1. 外层：作为边框
         decoration: BoxDecoration(
-          color: _panel,
-          borderRadius: BorderRadius.circular(23.r),
-          border: Border.all(color: _panelLine),
+          borderRadius: BorderRadius.circular(99.r), // 100px 圆角
+          gradient: const LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: [
+              Color(0xFF406897), // rgba(64, 104, 151, 1)
+              Color(0xFF5579A8), // rgba(85, 121, 168, 1)
+            ],
+          ),
         ),
-        child: Row(
-          children: [
-            for (int i = 0; i < MineData.vipBillings.length; i++)
-              Expanded(
-                child: GestureDetector(
-                  onTap: () => setState(() => _billingIndex = i),
-                  child: Container(
-                    alignment: Alignment.center,
-                    decoration: BoxDecoration(
-                      color: _billingIndex == i
-                          ? Colors.white
-                          : Colors.transparent,
-                      borderRadius: BorderRadius.circular(19.r),
-                    ),
-                    child: Text(
-                      MineData.vipBillings[i].name,
-                      style: TextStyle(
-                        fontSize: 13.sp,
-                        fontWeight: FontWeight.w600,
-                        color: _billingIndex == i
-                            ? const Color(0xFF101010)
-                            : const Color(0xFF8A94A8),
+        padding: const EdgeInsets.all(1), // 边框宽度 1px
+        child: Container(
+          padding: EdgeInsets.all(2.w),
+          // 2. 内层：背景
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(99.r), // 减去边框宽度，避免圆角溢出（100 - 1）
+            gradient: const LinearGradient(
+              begin: Alignment.topCenter,
+              end: Alignment.bottomCenter,
+              colors: [
+                Color(0xFF132438), // #132438
+                Color(0xFF2A4261), // #2A4261
+              ],
+            ),
+          ),
+          // 你的内容
+          child: Row(
+            children: [
+              for (int i = 0; i < MineData.vipBillings.length; i++)
+                Expanded(
+                  child: GestureDetector(
+                    onTap: () => setState(() => _billingIndex = i),
+                    child: Container(
+                      alignment: Alignment.center,
+                      decoration: BoxDecoration(
+                        gradient: LinearGradient(
+                          begin: Alignment.topCenter,
+                          end: Alignment.bottomCenter,
+                          colors: [
+                            _billingIndex == i
+                                ? Color(0xFFFFFFFF)
+                                : Colors.transparent, // #FFFFFF
+                            _billingIndex == i
+                                ? Color(0xFFD7E8FF)
+                                : Colors.transparent, // #D7E8FF
+                            _billingIndex == i
+                                ? Color(0xFFFFFFFF)
+                                : Colors.transparent, // #FFFFFF
+                          ],
+                          stops: [
+                            0.0, // 0% 位置
+                            0.6, // 60% 位置
+                            1.0, // 100% 位置
+                          ],
+                        ),
+                        borderRadius: BorderRadius.circular(99.r),
+                      ),
+
+                      child: Text(
+                        MineData.vipBillings[i].name,
+                        style: TextStyle(
+                          fontSize: 13.sp,
+                          fontWeight: FontWeight.w600,
+                          color: _billingIndex == i
+                              ? const Color(0xFF101010)
+                              : const Color(0xFF8A94A8),
+                        ),
                       ),
                     ),
                   ),
                 ),
-              ),
-          ],
+            ],
+          ),
         ),
       ),
     );
@@ -291,6 +344,7 @@ class _SubscriptionPageState extends State<SubscriptionPage> {
       padding: EdgeInsets.symmetric(horizontal: 20.w),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
           for (int i = 0; i < MineData.vipPlans.length; i++) ...[
             if (i > 0) SizedBox(width: 10.w),
@@ -444,17 +498,17 @@ class _SubscriptionPageState extends State<SubscriptionPage> {
   // ===== 权益对比表 =====
   Widget _buildBenefitTable() {
     Widget headerCell(String text, Color color, {int flex = 1}) => Expanded(
-          flex: flex,
-          child: Text(
-            text,
-            textAlign: TextAlign.center,
-            style: TextStyle(
-              fontSize: 12.sp,
-              fontWeight: FontWeight.w700,
-              color: color,
-            ),
-          ),
-        );
+      flex: flex,
+      child: Text(
+        text,
+        textAlign: TextAlign.center,
+        style: TextStyle(
+          fontSize: 12.sp,
+          fontWeight: FontWeight.w700,
+          color: color,
+        ),
+      ),
+    );
 
     return Padding(
       padding: EdgeInsets.symmetric(horizontal: 20.w),
@@ -528,10 +582,10 @@ class _SubscriptionPageState extends State<SubscriptionPage> {
     final color = isCheck
         ? _goldLight
         : gold
-            ? _goldLight
-            : v == '--'
-                ? const Color(0xFF5B6680)
-                : Colors.white;
+        ? _goldLight
+        : v == '--'
+        ? const Color(0xFF5B6680)
+        : Colors.white;
     return Expanded(
       child: SizedBox(
         height: 40.w,

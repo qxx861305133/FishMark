@@ -27,7 +27,7 @@ class HelpFeedbackPage extends StatelessWidget {
               top: 0,
               left: 0,
               right: 0,
-              height: 232.w,
+              height: 200.w,
               child: Image.asset(
                 'assets/images/water_bg.png',
                 fit: BoxFit.cover,
@@ -37,7 +37,7 @@ class HelpFeedbackPage extends StatelessWidget {
             ),
             // 浅色面板（上移盖住照片底部，大圆角衔接）
             Positioned.fill(
-              top: 216.w,
+              top: 180.w,
               child: Container(
                 decoration: BoxDecoration(
                   color: Constants.INPUT_BG,
@@ -50,40 +50,46 @@ class HelpFeedbackPage extends StatelessWidget {
               ),
             ),
             // 照片垂直中部：毛玻璃返回 + 白色标题（对照设计稿）
-            SafeArea(
-              bottom: false,
-              child: Padding(
-                padding: EdgeInsets.only(top: 42.w),
-                child: SizedBox(
-                  height: 44.w,
-                  child: Stack(
-                    alignment: Alignment.center,
-                    children: [
-                      Text(
-                        Global.t('帮助与反馈', 'Help & Feedback'),
-                        style: TextStyle(
-                          fontSize: 17.sp,
-                          fontWeight: FontWeight.w700,
-                          color: Colors.white,
-                        ),
-                      ),
-                      Positioned(
-                        left: 16.w,
-                        child: GestureDetector(
-                          onTap: () => Navigator.of(context).maybePop(),
-                          child: Container(
-                            width: 38.w,
-                            height: 38.w,
-                            decoration: BoxDecoration(
-                              shape: BoxShape.circle,
-                              color: Colors.black.withValues(alpha: 0.25),
-                            ),
-                            child: Icon(RemixIcons.arrow_left_s_line,
-                                size: 24.w, color: Colors.white),
+            // 用 Positioned 固定在顶部，避免 StackFit.expand 把导航行撑满全屏后居中
+            Positioned(
+              top: 0,
+              left: 0,
+              right: 0,
+              child: SafeArea(
+                bottom: false,
+                child: Padding(
+                  padding: EdgeInsets.only(top: 2.w),
+                  child: SizedBox(
+                    height: 44.w,
+                    child: Stack(
+                      alignment: Alignment.center,
+                      children: [
+                        Text(
+                          Global.t('帮助与反馈', 'Help & Feedback'),
+                          style: TextStyle(
+                            fontSize: 17.sp,
+                            fontWeight: FontWeight.w700,
+                            color: Colors.white,
                           ),
                         ),
-                      ),
-                    ],
+                        Positioned(
+                          left: 16.w,
+                          child: GestureDetector(
+                            onTap: () => Navigator.of(context).maybePop(),
+                            child: Container(
+                              width: 38.w,
+                              height: 38.w,
+                              decoration: BoxDecoration(
+                                shape: BoxShape.circle,
+                                color: Colors.black.withValues(alpha: 0.25),
+                              ),
+                              child: Icon(RemixIcons.arrow_left_s_line,
+                                  size: 24.w, color: Colors.white),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
                 ),
               ),
