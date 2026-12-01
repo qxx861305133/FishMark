@@ -342,8 +342,18 @@ class _ExploreTabState extends State<ExploreTab> with WidgetsBindingObserver {
         ),
       );
       if (!mounted) return;
+      // 坐标有效性校验：模拟器/系统可能返回无效坐标（NaN 或越界），
+      // 直接移动相机会导致瓦片层无法加载（地图整片空白），此时保持默认中心
+      final lat = pos.latitude;
+      final lng = pos.longitude;
+      final bool valid =
+          lat.isFinite && lng.isFinite && lat.abs() <= 90 && lng.abs() <= 180;
+      if (!valid) {
+        Fluttertoast.showToast(msg: '定位异常，已显示默认区域');
+        return;
+      }
       setState(() {
-        _userLatLng = LatLng(pos.latitude, pos.longitude);
+        _userLatLng = LatLng(lat, lng);
         // 重新定位后绿点回到当前位置（清除点击选中位置）
         _pickedPoint = null;
       });
@@ -363,6 +373,24 @@ class _ExploreTabState extends State<ExploreTab> with WidgetsBindingObserver {
     final ok = await ensureLocationPermission(context);
     if (!ok) return;
     await _fetchUserLocation();
+  }
+
+  /// 选中卡片顶部 y 坐标（逻辑像素）：跟随所选标点，显示在标点正下方；
+  /// 下方空间不足（会压到底部统计栏）时翻转到标点上方；
+  /// 并夹在顶部入口与统计栏之间；标点移出可视区域时返回 null（隐藏卡片）
+  double? _peekCardTop(double mapH, double topPadding) {
+    final ctrl = _mapCtrl;
+    final spot = _selected;
+    if (ctrl == null || spot == null) return null;
+    final p = ctrl.camera.latLngToScreenOffset(_spotLatLng(spot));
+    if (p.dy < -20.w || p.dy > mapH + 20.w) return null;
+    const double markerHalf = 27; // 标点高 54.w 的一半（逻辑像素）
+    const double cardEstH = 262; // 卡片内容高度预估值
+    final double minTop = topPadding + 96.w; // 不遮挡鱼种图鉴入口
+    final double maxTop = mapH - _collapsedH - 8.w - cardEstH; // 不压统计栏
+    double top = p.dy + markerHalf + 8;
+    if (top > maxTop) top = p.dy - markerHalf - 8 - cardEstH;
+    return top.clamp(minTop, maxTop);
   }
 
   bool get _controlsVisible =>
@@ -388,6 +416,9 @@ class _ExploreTabState extends State<ExploreTab> with WidgetsBindingObserver {
               ? h - 220.w
               : (_dragH ?? (_expanded ? expanded : collapsed));
           final bool isDetail = _mode == _ExploreMode.detail;
+          final double? peekTop = (!isDetail && _selected != null && !_expanded)
+              ? _peekCardTop(h, topPadding)
+              : null;
           return Stack(
             children: [
               // 天地图 + flutter_map（点击地图退出详情/选中）
@@ -400,6 +431,15 @@ class _ExploreTabState extends State<ExploreTab> with WidgetsBindingObserver {
                     minZoom: 3,
                     maxZoom: 18,
                     onTap: (_, point) => _onMapTap(point),
+                    onPositionChanged: (cam, hasGesture) {
+                      // 选中卡片跟随标点：相机变化时重建卡片位置
+                      if (_selected != null &&
+                          _mode == _ExploreMode.map &&
+                          !_expanded &&
+                          mounted) {
+                        setState(() {});
+                      }
+                    },
                   ),
                   children: [
                     ...tdtTileLayers(satellite: _satellite, context: context),
@@ -471,12 +511,12 @@ class _ExploreTabState extends State<ExploreTab> with WidgetsBindingObserver {
                   ),
                 ),
               ),
-              // 选中钓点的深色卡片（2.1.2 地图模式2，悬浮在统计栏上方）
-              if (!isDetail && _selected != null && !_expanded)
+              // 选中钓点的深色卡片（2.1.2 地图模式2）：跟随所选标点显示在其正下方
+              if (peekTop != null)
                 Positioned(
                   left: 16.w,
                   right: 16.w,
-                  bottom: collapsed + 8.w,
+                  top: peekTop,
                   child: _SpotPeekCard(
                     spot: _selected!,
                     onOpenDetail: () => _openDetail(_selected!),
